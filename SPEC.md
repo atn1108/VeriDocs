@@ -3,8 +3,26 @@
 > **Dự án:** VeriDocs — AI-Powered Administrative Document Verification & Guidance System  
 > **Cuộc thi:** VNPT AI Hackathon | Đề tài 04 — AI phục vụ cơ quan nhà nước  
 > **Nguồn gốc:** Xây dựng từ [VeriDocs_Proposal_AI_Methodology_Architecture_Flowchart.docx](VeriDocs_Proposal_AI_Methodology_Architecture_Flowchart.docx)  
-> **Trạng thái:** Bản đặc tả kỹ thuật MVP v1.0 (chờ xác nhận endpoint & quota API thực tế từ BTC/VNPT)  
+> **Trạng thái:** Bản đặc tả MVP v1.1 — đã đồng bộ theo báo cáo rà soát `note.docx` & trạng thái live trên Vercel  
 > **Cập nhật:** 2026-12-26
+
+### Bảng trạng thái triển khai thực tế
+| Thành phần | Trạng thái hiện tại | Ghi chú |
+|---|---|---|
+| VNPT SmartReader OCR | **LIVE thật (`HTTP 200 OK`)** | `POST /file-service/v1/addFile` → `POST /rpa-service/aidigdoc/v1/ocr/scan` (`details=true`), đã đồng bộ ở cả `api/ocr.js` và `app/vnpt_adapters.py`. Cần lưu ý JWT token hiện có hạn 24h. |
+| VNPT SmartBot / Chatbot | **Sẵn sàng đa provider — chờ key LLM ổn định** | `api/chat.js` hỗ trợ `VNPT_SMARTBOT_*`, `AI_GATEWAY_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `CUSTOM_LLM_URL`, `GEMINI_COOKIES`. |
+| Kho tri thức pháp lý | **21 PDF • 711 RAG chunks** | 6 văn bản text gốc đã chunking; 15 văn bản PDF scan chưa có text layer. |
+| Danh mục thủ tục | **5 `mvp_candidate` + 9 `draft`** | Đã gắn `review_status` & `needs_official_verification: true` trong `data/procedures_rules.json`. |
+| Lưu trữ dữ liệu | **Kép (Vercel + Supabase / Local + SQLite)** | Production Vercel kết nối Supabase schema `veridocs` (7 bảng bật RLS, bucket riêng tư `veridocs-uploads`). Local FastAPI dùng SQLite `runtime_storage/veridocs.sqlite3`. Cần siết RLS & auth trước khi dùng hồ sơ cá nhân thật. |
+| Kiểm tra chất lượng ảnh | **Cơ bản (`NEEDS_REUPLOAD`)** | Hiện kiểm tra định dạng, dung lượng, magic bytes PDF và từ chối ảnh không có tín hiệu hành chính; phát hiện mờ/lóa/nghiêng bằng CV là hạng mục nâng cấp tiếp theo. |
+| VNPT eKYC | **Tùy chọn (chưa tích hợp live)** | Không bắt buộc cho mọi thủ tục. |
+
+### Phân biệt rõ `OCR confidence` và `Validation outcome`
+- **`OCR confidence`** (`0..1`): chỉ phản ánh mức độ chắc chắn của SmartReader khi đọc ký tự từ ảnh/PDF; **không** chứng minh giấy tờ thật hay hợp lệ về mặt pháp lý.
+- **`Validation outcome`**: kết luận kiểm tra sơ bộ dựa trên bộ quy tắc (`PASS_PRECHECK`, `NEEDS_FIX`, `OUT_OF_SCOPE_OR_UNVERIFIED`, `NEEDS_REUPLOAD`). Nhãn hiển thị luôn dùng *"đạt các tiêu chí kiểm tra sơ bộ theo bộ quy tắc hiện có"*, không dùng *"hồ sơ hợp lệ/được duyệt"*.
+
+### Nhánh `NEEDS_REUPLOAD` trong luồng xử lý
+`Upload` → `Preprocessing (định dạng, kích thước, magic bytes PDF, dung lượng tối thiểu)` → **Không đạt?** → **`NEEDS_REUPLOAD`** *(yêu cầu chụp/tải lại, kết thúc vòng lặp)* → **Đạt?** → `VNPT SmartReader OCR` → `Phân loại & kiểm tra tín hiệu văn bản hành chính` → `Confidence & Scope Gate` → Nhánh A (`VALIDATING`: `PASS_PRECHECK` / `NEEDS_FIX`) hoặc Nhánh B (`GUIDANCE_FALLBACK`: `OUT_OF_SCOPE_OR_UNVERIFIED`).
 
 ---
 

@@ -27,9 +27,21 @@ DISCLAIMER_TEXT = (
     "quyết định cuối cùng thuộc cơ quan nhà nước có thẩm quyền."
 )
 
-# VNPT API placeholders (populate from BTC/VNPT credentials when switching MOCK_MODE=false)
-VNPT_SMARTREADER_ENDPOINT = os.getenv("VNPT_SMARTREADER_ENDPOINT", "")
-VNPT_SMARTREADER_TOKEN = os.getenv("VNPT_SMARTREADER_TOKEN", "")
+# VNPT SmartReader official endpoints (verified HTTP 200 OK via live test)
+VNPT_IDG_BASE_URL = os.getenv("VNPT_IDG_BASE_URL", "https://api.idg.vnpt.vn").rstrip("/")
+VNPT_SMARTREADER_UPLOAD_URL = os.getenv(
+    "VNPT_SMARTREADER_UPLOAD_URL",
+    f"{VNPT_IDG_BASE_URL}/file-service/v1/addFile",
+)
+VNPT_SMARTREADER_OCR_URL = os.getenv(
+    "VNPT_SMARTREADER_OCR_URL",
+    f"{VNPT_IDG_BASE_URL}/rpa-service/aidigdoc/v1/ocr/scan",
+)
+VNPT_SMARTREADER_ACCESS_TOKEN = os.getenv("VNPT_SMARTREADER_ACCESS_TOKEN", "")
+VNPT_SMARTREADER_TOKEN_ID = os.getenv("VNPT_SMARTREADER_TOKEN_ID", "")
+VNPT_SMARTREADER_TOKEN_KEY = os.getenv("VNPT_SMARTREADER_TOKEN_KEY", "")
+
+# VNPT SmartBot & eKYC (optional / pending BTC credentials)
 VNPT_SMARTBOT_ENDPOINT = os.getenv("VNPT_SMARTBOT_ENDPOINT", "")
 VNPT_SMARTBOT_TOKEN = os.getenv("VNPT_SMARTBOT_TOKEN", "")
 VNPT_EKYC_ENDPOINT = os.getenv("VNPT_EKYC_ENDPOINT", "")
