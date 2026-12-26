@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -20,6 +20,7 @@ import {
   deleteSessionRecord,
   runVerification,
 } from './lib/api';
+import MarkdownText from './components/MarkdownText';
 import type { ChatMessage, CheckTone, ProcedureRule, VerificationResult, ViewTab } from './types';
 
 function checkRowClasses(tone: CheckTone): string {
@@ -64,6 +65,16 @@ export default function App() {
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
   const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
+  const resultChatEndRef = useRef<HTMLDivElement | null>(null);
+  const drawerChatEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (tab === 'result') {
+      resultChatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    } else if (chatDrawerOpen) {
+      drawerChatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+  }, [messages, sending, tab, chatDrawerOpen]);
 
   // Upload screen state
   const [selectedCode, setSelectedCode] = useState<string>(PROCEDURES[0]?.procedure_code ?? 'TTHC-01');
@@ -345,7 +356,7 @@ export default function App() {
                           : 'bg-[#ebf2f9] text-[#132238] border border-[#dce7f3]'
                       }`}
                     >
-                      <p className="whitespace-pre-line">{m.content}</p>
+                      <MarkdownText content={m.content} />
                       {m.citation && (
                         <div className="mt-2 text-[11.5px] text-slate-500">
                           Trích dẫn: {m.citation}
@@ -357,6 +368,7 @@ export default function App() {
                 {sending && (
                   <div className="text-xs text-slate-400 italic px-2">Đang tra cứu quy định...</div>
                 )}
+                <div ref={resultChatEndRef} />
               </div>
 
               <form onSubmit={handleSendQuestion} className="p-4 pt-3 border-t border-slate-100 bg-white">
@@ -614,7 +626,7 @@ export default function App() {
                             : 'bg-[#ebf2f9] text-[#132238] border border-[#dce7f3]'
                         }`}
                       >
-                        <p className="whitespace-pre-line">{m.content}</p>
+                        <MarkdownText content={m.content} />
                         {m.citation && (
                           <div className="mt-1.5 text-[11px] text-slate-500">
                             Trích dẫn: {m.citation}
@@ -627,6 +639,7 @@ export default function App() {
                 {sending && (
                   <div className="text-xs text-slate-400 italic px-1">Đang tra cứu quy định...</div>
                 )}
+                <div ref={drawerChatEndRef} />
               </div>
 
               <form onSubmit={handleSendQuestion} className="p-3 border-t border-slate-100 bg-white">
