@@ -1,6 +1,7 @@
 import documentTypesJson from '../data/document_types.json';
 import proceduresJson from '../data/procedures_rules.json';
 import type { ChatMessage, CheckItem, ProcedureRule, VerificationResult } from '../types';
+import { inspectFileQuality } from './imageQuality';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
@@ -260,7 +261,43 @@ export async function runVerification(
     };
   }
 
-  // 2) Vercel Serverless live VNPT SmartReader OCR (addFile -> aidigdoc/v1/ocr/scan)
+  // 2) Pre-check real file/image quality (resolution, blur, darkness, glare, PDF header)
+  const qualityReports = await Promise.all(files.slice(0, 4).map((f) => inspectFileQuality(f)));
+  const qualityFailures = qualityReports.filter((r) => !r.ok);
+  if (qualityFailures.length > 0) {
+    const failChecks: CheckItem[] = [];
+    for (const rep of qualityFailures) {
+      for (const iss of rep.issues) {
+        failChecks.push({
+          id: `qual-${rep.filename}-${iss.code}`,
+          tone: 'error',
+          title: iss.message,
+          detail: iss.suggestion,
+        });
+      }
+    }
+    return {
+      sessionId: crypto.randomUUID(),
+      caseCode,
+      checkedDate: formatTodayVN(),
+      userName: '',
+      procedureCode: procedure.procedure_code,
+      procedureTitle: procedure.procedure_name,
+      outcome: 'NEEDS_REUPLOAD',
+      badgeText: 'CẦN CHỤP / TẢI LẠI',
+      subtitle: `Phát hiện ${failChecks.length} vấn đề chất lượng tệp — chưa gửi sang OCR để tránh nhận dạng sai.`,
+      advice: 'Vui lòng chụp/tải lại tệp rõ nét, đủ sáng, không lóa và đủ 4 góc rồi bấm kiểm tra lại.',
+      avgConfidence: 0,
+      checks: failChecks,
+      receivingAgency: procedure.receiving_agency.name,
+      legalBasis: procedure.source.legal_basis,
+      sourceUrl: procedure.source.source_url,
+      questionsForOfficer: [],
+      dataMode: isSupabaseConfigured ? 'supabase' : 'demo',
+    };
+  }
+
+  // 3) Vercel Serverless live VNPT SmartReader OCR (addFile -> aidigdoc/v1/ocr/scan)
   interface VnptUploadResult {
     filename: string;
     ok: boolean;

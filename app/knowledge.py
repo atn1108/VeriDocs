@@ -65,18 +65,34 @@ class KnowledgeBase:
         return best_type, round(conf, 2)
 
     def search_chunks(self, query: str, top_k: int = 3) -> List[Dict[str, Any]]:
-        """Lightweight lexical retrieval over extracted legal KB chunks."""
+        """Word-boundary retrieval with Vietnamese stopword filtering over KB chunks."""
         if not self.kb_chunks or not query.strip():
             return []
-        tokens = [t for t in re.findall(r"\w+", query.lower()) if len(t) >= 2]
+        stopwords = {
+            "là", "của", "và", "có", "cho", "tôi", "mình", "anh", "chị", "bác", "bạn",
+            "ai", "gì", "sao", "nào", "đâu", "khi", "thế", "như", "vậy", "được", "không",
+            "chưa", "rồi", "này", "đó", "một", "các", "những", "với", "tại", "từ", "đến",
+            "về", "trên", "dưới", "trong", "ngoài", "để", "nếu", "thì", "mà", "hay", "hoặc",
+            "nhưng", "vì", "do", "nên", "cũng", "đang", "đã", "sẽ", "làm", "xem", "xin",
+            "tồn", "tại", "về", "việc",
+        }
+        tokens = list(dict.fromkeys(
+            t for t in re.findall(r"\w+", query.lower()) if len(t) >= 2 and t not in stopwords
+        ))
         if not tokens:
             return []
-        scored: List[tuple[int, Dict[str, Any]]] = []
+        scored: List[tuple[float, Dict[str, Any]]] = []
         for ch in self.kb_chunks:
-            text_l = ch.get("text", "").lower()
-            score = sum(text_l.count(t) for t in tokens)
-            if score > 0:
-                scored.append((score, ch))
+            text_l = (ch.get("text", "") + " " + ch.get("topic", "")).lower()
+            words = set(re.findall(r"\w+", text_l))
+            topic_words = set(re.findall(r"\w+", ch.get("topic", "").lower()))
+            matched = sum(1 for t in tokens if t in words)
+            topic_matched = sum(1 for t in tokens if t in topic_words)
+            ratio = matched / len(tokens)
+            if (len(tokens) >= 2 and (matched < 2 or ratio < 0.45)) or matched == 0:
+                continue
+            score = matched + topic_matched * 1.5 + ratio
+            scored.append((score, ch))
         scored.sort(key=lambda x: x[0], reverse=True)
         return [
             {

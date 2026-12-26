@@ -52,6 +52,12 @@ function bannerClasses(outcome: VerificationResult['outcome']): {
       badge: 'bg-[#f4dfa1] text-[#704e10]',
     };
   }
+  if (outcome === 'NEEDS_REUPLOAD') {
+    return {
+      box: 'bg-[#fae7e4] border-[#f2c8c1]',
+      badge: 'bg-[#f4c7c0] text-[#7a2016]',
+    };
+  }
   return {
     box: 'bg-[#f4f5f7] border-[#d6dae0]',
     badge: 'bg-[#e2e6ec] text-[#283548]',
