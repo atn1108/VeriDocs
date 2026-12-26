@@ -18,7 +18,6 @@ import {
   deleteSessionRecord,
   runVerification,
 } from './lib/api';
-import { isSupabaseConfigured } from './lib/supabase';
 import type { ChatMessage, CheckTone, ProcedureRule, VerificationResult, ViewTab } from './types';
 
 function checkRowClasses(tone: CheckTone): string {
@@ -154,83 +153,87 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f5f6f8] text-slate-900 flex flex-col">
       {/* HEADER */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
-        <div className="max-w-[1380px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20 h-[72px] flex items-center">
+        <div className="max-w-[1320px] w-full mx-auto px-5 flex items-center justify-between gap-4">
           {/* Left: Logo + Breadcrumb */}
-          <div className="flex flex-col">
+          <div className="flex flex-col justify-center min-w-0">
             <button
               type="button"
               onClick={() => setTab('home')}
               className="flex items-center gap-2 text-left w-fit"
             >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#0f213d] text-[#0f213d]">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#0f213d] text-[#0f213d] shrink-0">
                 <FileCheck2 className="h-5 w-5" />
               </span>
-              <span className="text-[22px] font-bold tracking-tight text-[#0f213d] leading-none">
+              <span className="text-[21px] font-bold tracking-tight text-[#0f213d] leading-none">
                 VeriDocs
               </span>
             </button>
-            <nav className="mt-1.5 flex items-center gap-1.5 text-[13px] text-slate-500">
+            <nav className="mt-1 flex items-center gap-1.5 text-[12.5px] text-slate-500 whitespace-nowrap">
               <button
                 type="button"
                 onClick={() => setTab('home')}
-                className={`hover:text-[#0f213d] ${tab === 'home' ? 'text-[#0f213d] font-medium' : ''}`}
+                className={`hover:text-[#0f213d] transition-colors ${tab === 'home' ? 'text-[#0f213d] font-medium' : ''}`}
               >
                 Trang chủ
               </button>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+              <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
               <button
                 type="button"
                 onClick={() => setTab('upload')}
-                className={`hover:text-[#0f213d] ${tab === 'upload' ? 'text-[#0f213d] font-medium' : ''}`}
+                className={`hover:text-[#0f213d] transition-colors ${tab === 'upload' ? 'text-[#0f213d] font-medium' : ''}`}
               >
                 Kiểm tra hồ sơ
               </button>
-              <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-              <button
-                type="button"
-                onClick={() => result && setTab('result')}
-                disabled={!result}
-                className={`${tab === 'result' ? 'text-[#0f213d] font-medium' : ''} disabled:opacity-40`}
-              >
-                Kết quả kiểm tra
-              </button>
+              {result && (
+                <>
+                  <ChevronRight className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => setTab('result')}
+                    className={`hover:text-[#0f213d] transition-colors ${tab === 'result' ? 'text-[#0f213d] font-medium' : ''}`}
+                  >
+                    Kết quả kiểm tra
+                  </button>
+                </>
+              )}
             </nav>
           </div>
 
-          {/* Right: Case Info + Delete + User */}
-          <div className="flex flex-wrap items-center gap-3.5 text-[13.5px]">
-            {result && (
-              <div className="text-slate-600 hidden sm:flex items-center gap-2">
-                <span>
-                  Mã hồ sơ: <strong className="text-slate-900 font-semibold">{result.caseCode}</strong>
-                </span>
-                <span className="text-slate-300">•</span>
-                <span>
-                  Ngày kiểm tra: <strong className="text-slate-900 font-semibold">{result.checkedDate}</strong>
-                </span>
-              </div>
+          {/* Right: Session info + Delete (only shown when an active session exists) */}
+          <div className="flex items-center gap-3 text-[13px] shrink-0">
+            {result ? (
+              <>
+                <div className="text-slate-600 hidden md:flex items-center gap-2 whitespace-nowrap">
+                  <span>
+                    Mã hồ sơ: <strong className="text-slate-900 font-semibold">{result.caseCode}</strong>
+                  </span>
+                  <span className="text-slate-300">•</span>
+                  <span>
+                    <strong className="text-slate-900 font-semibold">{result.checkedDate}</strong>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDeleteSession}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#dc3545] text-[#c82333] bg-white hover:bg-[#fff5f5] font-medium transition-colors whitespace-nowrap"
+                >
+                  <Trash2 className="h-4 w-4 shrink-0" />
+                  <span>Xóa phiên &amp; ảnh gốc</span>
+                </button>
+              </>
+            ) : (
+              <span className="hidden sm:inline-flex items-center gap-1.5 text-xs text-slate-500 whitespace-nowrap">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                Không yêu cầu đăng nhập
+              </span>
             )}
-
-            <button
-              type="button"
-              onClick={handleDeleteSession}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#dc3545] text-[#c82333] bg-white hover:bg-[#fff5f5] font-medium transition-colors"
-            >
-              <Trash2 className="h-4 w-4" />
-              <span>Xóa toàn bộ phiên &amp; ảnh gốc</span>
-            </button>
-
-            <div className="text-slate-600 hidden md:block">
-              Người dùng:{' '}
-              <strong className="text-slate-900 font-semibold">{result?.userName ?? 'Nguyễn Văn A'}</strong>
-            </div>
           </div>
         </div>
       </header>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-5 py-6">
+      <main className="flex-1 max-w-[1320px] w-full mx-auto px-5 py-6">
         {deletedBanner && tab === 'upload' && (
           <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0" />
@@ -487,24 +490,21 @@ export default function App() {
         {/* TAB: HOME */}
         {tab === 'home' && (
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-4">
+            <section className="rounded-2xl border border-slate-200 bg-white px-7 py-8 sm:px-9 sm:py-9 shadow-sm">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
                 <div className="max-w-2xl">
-                  <h1 className="text-3xl font-bold text-[#0f213d]">
+                  <h1 className="text-2xl sm:text-[30px] font-bold text-[#0f213d] leading-tight">
                     Tự kiểm tra sơ bộ hồ sơ hành chính trước khi ra UBND
                   </h1>
-                  <p className="mt-2.5 text-slate-600 leading-relaxed">
-                    VeriDocs hỗ trợ nhận diện giấy tờ thường gặp, đối chiếu thành phần hồ sơ và giải thích quy định bám nguồn chính thức. Không thay thế cán bộ tiếp nhận và không lưu giữ dữ liệu vượt mục đích.
+                  <p className="mt-3 text-[15px] text-slate-600 leading-relaxed">
+                    Tải ảnh chụp hoặc PDF giấy tờ để hệ thống nhận diện, đối chiếu thành phần hồ sơ và hướng dẫn những mục cần sửa trước khi đến bộ phận một cửa.
                   </p>
                 </div>
-                <div className="flex flex-col items-end gap-2">
-                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-                    Chế độ lưu trữ: {isSupabaseConfigured ? 'Supabase PostgreSQL' : 'Demo / Vercel Standalone'}
-                  </span>
+                <div className="shrink-0">
                   <button
                     type="button"
                     onClick={() => setTab('upload')}
-                    className="rounded-xl bg-[#10233f] hover:bg-[#19335b] px-5 py-3 text-sm font-semibold text-white"
+                    className="w-full md:w-auto rounded-xl bg-[#10233f] hover:bg-[#19335b] px-6 py-3.5 text-[14.5px] font-semibold text-white transition-colors whitespace-nowrap"
                   >
                     Bắt đầu kiểm tra hồ sơ
                   </button>
@@ -513,8 +513,8 @@ export default function App() {
             </section>
 
             <section>
-              <h2 className="text-lg font-bold text-[#0f213d] mb-3.5">
-                8 thủ tục dân sinh thường gặp được hỗ trợ
+              <h2 className="text-[17px] font-bold text-[#0f213d] mb-3.5">
+                8 thủ tục thường gặp được hỗ trợ
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {PROCEDURES.map((proc) => (
@@ -525,18 +525,20 @@ export default function App() {
                       setSelectedCode(proc.procedure_code);
                       setTab('upload');
                     }}
-                    className="text-left rounded-2xl border border-slate-200 bg-white p-5 hover:border-[#0f213d]/40 hover:shadow-md transition-all"
+                    className="h-full flex flex-col justify-between text-left rounded-2xl border border-slate-200 bg-white p-5 hover:border-[#0f213d]/40 hover:shadow-sm transition-colors"
                   >
-                    <div className="flex items-center justify-between text-xs mb-2">
-                      <span className="font-bold text-[#0f213d] bg-slate-100 px-2 py-0.5 rounded">
-                        {proc.procedure_code}
-                      </span>
-                      <span className="text-slate-500">{proc.category}</span>
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs mb-2.5">
+                        <span className="font-bold text-[#0f213d] bg-slate-100 px-2 py-0.5 rounded shrink-0">
+                          {proc.procedure_code}
+                        </span>
+                        <span className="text-slate-500 truncate">{proc.category}</span>
+                      </div>
+                      <div className="font-semibold text-[15px] text-slate-900 leading-snug">
+                        {proc.procedure_name}
+                      </div>
                     </div>
-                    <div className="font-semibold text-slate-900 leading-snug">
-                      {proc.procedure_name}
-                    </div>
-                    <p className="mt-2 text-xs text-slate-500 line-clamp-2">
+                    <p className="mt-3 text-xs text-slate-500 line-clamp-2">
                       {proc.receiving_agency.name}
                     </p>
                   </button>

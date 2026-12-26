@@ -408,7 +408,7 @@ export async function runVerification(
     sessionId: crypto.randomUUID(),
     caseCode,
     checkedDate: formatTodayVN(),
-    userName: 'Nguyễn Văn A',
+    userName: '',
     procedureCode: procedure.procedure_code,
     procedureTitle: procedure.procedure_name,
     outcome,
