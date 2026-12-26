@@ -10,6 +10,8 @@ export const isSupabaseConfigured = Boolean(
     !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY')
 );
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseAnonKey!)
+export const supabase: SupabaseClient<any, 'veridocs'> | null = isSupabaseConfigured
+  ? createClient<any, 'veridocs'>(supabaseUrl!, supabaseAnonKey!, {
+      db: { schema: 'veridocs' },
+    })
   : null;
