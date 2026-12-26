@@ -1,3 +1,4 @@
+import documentTypesJson from '../data/document_types.json';
 import proceduresJson from '../data/procedures_rules.json';
 import type { ChatMessage, CheckItem, ProcedureRule, VerificationResult } from '../types';
 import { isSupabaseConfigured, supabase } from './supabase';
@@ -5,6 +6,28 @@ import { isSupabaseConfigured, supabase } from './supabase';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || '';
 
 export const PROCEDURES: ProcedureRule[] = proceduresJson.procedures as ProcedureRule[];
+
+interface DocTypeDef {
+  doc_type: string;
+  label: string;
+  keywords: string[];
+}
+const DOC_TYPES: DocTypeDef[] = documentTypesJson.document_types as DocTypeDef[];
+
+function classifyTextWithRules(text: string): string {
+  const norm = text.toLowerCase().replace(/\s+/g, ' ').trim();
+  if (!norm) return 'unknown';
+  let best = 'unknown';
+  let bestHits = 0;
+  for (const dt of DOC_TYPES) {
+    const hits = dt.keywords.reduce((acc, kw) => acc + (norm.includes(kw.toLowerCase()) ? 1 : 0), 0);
+    if (hits > bestHits) {
+      bestHits = hits;
+      best = dt.doc_type;
+    }
+  }
+  return best;
+}
 
 export const DEFAULT_DEMO_RESULT: VerificationResult = {
   sessionId: 'demo-vd-2026-0842',
@@ -199,8 +222,20 @@ export async function runVerification(
     };
   }
 
-  // 2) Vercel Serverless live upload to VNPT IDG + real check + optional Supabase persistence
-  const vnptUploads: { filename: string; ok: boolean; fileHash?: string | null; ocrStatus?: string; error?: string }[] = [];
+  // 2) Vercel Serverless live VNPT SmartReader OCR (addFile -> aidigdoc/v1/ocr/scan)
+  interface VnptUploadResult {
+    filename: string;
+    ok: boolean;
+    fileHash?: string | null;
+    ocrStatus?: string;
+    rawText?: string;
+    avgConfidence?: number | null;
+    numPages?: number;
+    serverVersion?: string | null;
+    detectedDocType?: string;
+    error?: string;
+  }
+  const vnptUploads: VnptUploadResult[] = [];
   for (const f of files.slice(0, 4)) {
     if (f.size <= 8 * 1024 * 1024) {
       try {
@@ -215,20 +250,25 @@ export async function runVerification(
             title: `${procedure.procedure_code} - ${f.name}`,
           }),
         });
-        if (resp.ok) {
-          const data = await resp.json();
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          const rawText = String(data.rawText || '');
           vnptUploads.push({
             filename: f.name,
-            ok: Boolean(data.ok),
+            ok: true,
             fileHash: data.fileHash,
             ocrStatus: data.ocrStatus,
+            rawText,
+            avgConfidence: typeof data.avgConfidence === 'number' ? data.avgConfidence : null,
+            numPages: data.numPages,
+            serverVersion: data.serverVersion,
+            detectedDocType: classifyTextWithRules(rawText),
           });
         } else {
-          const errData = await resp.json().catch(() => ({}));
           vnptUploads.push({
             filename: f.name,
             ok: false,
-            error: errData.error || `HTTP ${resp.status}`,
+            error: data.error || `HTTP ${resp.status}`,
           });
         }
       } catch (e) {
@@ -242,32 +282,58 @@ export async function runVerification(
   }
 
   const lowerNames = files.map((f) => f.name.toLowerCase());
+  const detectedTypes = new Set(vnptUploads.map((u) => u.detectedDocType).filter((t) => t && t !== 'unknown'));
+  const combinedOcrText = vnptUploads.map((u) => u.rawText || '').join('\n');
   const checks: CheckItem[] = [];
   let missingMandatory = 0;
 
-  // Report live VNPT IDG upload results
+  // Report live VNPT SmartReader OCR results
   for (const u of vnptUploads) {
     if (u.ok) {
+      const charCount = (u.rawText || '').length;
+      const confPct = u.avgConfidence != null ? `${Math.round(u.avgConfidence * 100)}%` : 'chưa có chữ rõ';
+      const excerpt = (u.rawText || '').replace(/\s+/g, ' ').slice(0, 140);
       checks.push({
         id: `vnpt-${u.filename}`,
-        tone: 'success',
-        title: `Đã tải thật lên VNPT IDG: ${u.filename}`,
-        detail: u.fileHash
-          ? `Mã file hash: ${u.fileHash} • Trạng thái OCR: ${u.ocrStatus === 'ocr_done' ? 'Hoàn tất đọc OCR' : 'Chờ cấu hình URL OCR (VNPT_SMARTREADER_OCR_URL)'}`
-          : 'Upload thành công lên cổng VNPT IDG.',
+        tone: u.avgConfidence != null && u.avgConfidence < 0.75 ? 'warning' : 'success',
+        title: `VNPT SmartReader OCR xong: ${u.filename} (${charCount} ký tự • ${confPct})`,
+        detail: excerpt
+          ? `Loại nhận diện: ${u.detectedDocType} • Trích đoạn: "${excerpt}${charCount > 140 ? '...' : ''}"`
+          : `Hash: ${u.fileHash} • Ảnh không phát hiện chữ đọc được hoặc mờ (${u.numPages || 1} trang).`,
       });
     } else if (u.error) {
       checks.push({
         id: `vnpt-err-${u.filename}`,
         tone: 'warning',
-        title: `Chưa gửi được tệp '${u.filename}' lên VNPT IDG`,
+        title: `Lỗi OCR VNPT SmartReader cho '${u.filename}'`,
         detail: u.error,
       });
     }
   }
 
+  // Real pattern checks on OCR text (CCCD 12 digits & malformed Vietnamese date)
+  const idMatch = combinedOcrText.match(/\b\d{12}\b/);
+  if (idMatch) {
+    checks.push({
+      id: 'ocr-cccd-12',
+      tone: 'success',
+      title: `Phát hiện số định danh cá nhân 12 số hợp lệ (${idMatch[0].slice(0, 4)}****${idMatch[0].slice(-3)})`,
+      detail: 'Định dạng khớp chuẩn 12 chữ số theo Luật Căn cước 26/2023/QH15.',
+    });
+  }
+  const badDateMatch = combinedOcrText.match(/\b\d{1,2}\s*[-/]\s*tháng\s*\d{1,2}\s*[-/]\s*\d{4}\b/i);
+  if (badDateMatch) {
+    checks.push({
+      id: 'ocr-bad-date',
+      tone: 'error',
+      title: 'Phát hiện định dạng ngày tháng chưa chuẩn (cần ghi DD/MM/YYYY)',
+      detail: `Nội dung OCR đọc được: '${badDateMatch[0]}'. Vui lòng ghi lại dạng DD/MM/YYYY trước khi nộp.`,
+    });
+  }
+
   for (const req of procedure.required_documents) {
-    const matched = lowerNames.some((n) => {
+    const matchedByOcr = detectedTypes.has(req.doc_type);
+    const matchedByName = lowerNames.some((n) => {
       if (req.doc_type === 'cccd') return n.includes('cccd') || n.includes('can_cuoc') || n.includes('id');
       if (req.doc_type === 'to_khai_ct01') return n.includes('ct01') || n.includes('cu_tru');
       if (req.doc_type === 'giay_chung_sinh') return n.includes('chung_sinh') || n.includes('birth');
@@ -279,6 +345,7 @@ export async function runVerification(
       if (req.doc_type.includes('hon_nhan')) return n.includes('hon_nhan') || n.includes('doc_than');
       return false;
     });
+    const matched = matchedByOcr || matchedByName;
 
     if (matched) {
       checks.push({
@@ -315,7 +382,12 @@ export async function runVerification(
     });
   }
 
-  const avgConfidence = tinyFile ? 0.68 : missingMandatory > 0 ? 0.82 : 0.91;
+  const ocrConfs = vnptUploads.map((u) => u.avgConfidence).filter((v): v is number => typeof v === 'number');
+  const realAvgConf =
+    ocrConfs.length > 0
+      ? Number((ocrConfs.reduce((a, b) => a + b, 0) / ocrConfs.length).toFixed(2))
+      : null;
+  const avgConfidence = realAvgConf ?? (tinyFile ? 0.68 : missingMandatory > 0 ? 0.82 : 0.91);
   if (avgConfidence < 0.75) {
     checks.push({
       id: 'conf-warn',
