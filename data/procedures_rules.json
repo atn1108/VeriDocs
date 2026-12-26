@@ -322,6 +322,174 @@
         "Nếu đã từng kết hôn rồi ly hôn hoặc vợ/chồng đã mất, cần chuẩn bị thêm bản án/quyết định ly hôn hoặc Giấy chứng tử/Trích lục khai tử.",
         "Nếu đã từng cư trú ở nhiều địa phương khác nhau, cán bộ hộ tịch sẽ kiểm tra hoặc yêu cầu xác minh quá trình hôn nhân."
       ]
+    },
+    {
+      "procedure_code": "TTHC-09",
+      "procedure_name": "Cấp đổi / cấp lại Giấy phép lái xe",
+      "category": "Giao thông",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Trật tự, an toàn giao thông đường bộ 36/2024/QH15; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Trung tâm Phục vụ hành chính công / Cơ quan được giao cấp GPLX (hoặc Cổng DVCQG)",
+        "non_territorial": true,
+        "notes": "Có thể làm trực tuyến mức độ toàn trình trên Cổng DVCQG nếu đã có giấy khám sức khỏe điện tử."
+      },
+      "required_documents": [
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước còn hiệu lực", "mandatory": true, "accept_copy": true },
+        { "doc_type": "ban_chinh_sao_y", "label": "Giấy phép lái xe cũ (nếu đổi thẻ) & Giấy khám sức khỏe người lái xe", "mandatory": true, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Kiểm tra thời hạn sử dụng của Giấy phép lái xe và Giấy khám sức khỏe (thường có hiệu lực 6 tháng hoặc theo quy định hiện hành)."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-10",
+      "procedure_name": "Đăng ký sang tên / cấp đổi Giấy đăng ký xe",
+      "category": "Giao thông",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Trật tự, an toàn giao thông đường bộ 36/2024/QH15; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Cơ quan đăng ký xe Công an cấp xã / Phòng CSGT theo phân cấp (hoặc Cổng DVCQG)",
+        "non_territorial": false,
+        "notes": "Cần hoàn tất thu hồi biển số/giấy đăng ký từ chủ cũ và nộp lệ phí trước bạ trước khi đăng ký sang tên."
+      },
+      "required_documents": [
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước của chủ xe mới", "mandatory": true, "accept_copy": true },
+        { "doc_type": "ban_chinh_sao_y", "label": "Giấy chứng nhận đăng ký xe / Hợp đồng mua bán xe công chứng hoặc chứng thực", "mandatory": true, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Hợp đồng mua bán/cho tặng xe phải được công chứng, chứng thực hoặc xác nhận theo quy định."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-11",
+      "procedure_name": "Đăng ký biến động / sang tên Sổ đỏ (GCN quyền sử dụng đất)",
+      "category": "Đất đai",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Đất đai 31/2024/QH15; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Văn phòng đăng ký đất đai / Chi nhánh VPĐKĐĐ hoặc Trung tâm Phục vụ hành chính công",
+        "non_territorial": false,
+        "notes": "Thủ tục chuyển nhượng, tặng cho, thừa kế quyền sử dụng đất sau khi đã công chứng hợp đồng."
+      },
+      "required_documents": [
+        { "doc_type": "giay_to_cho_o_hop_phap", "label": "Bản gốc Sổ đỏ / Giấy chứng nhận quyền sử dụng đất & Hợp đồng chuyển nhượng công chứng", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước hai bên chuyển nhượng và nhận chuyển nhượng", "mandatory": true, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Cần chuẩn bị thêm tờ khai lệ phí trước bạ, tờ khai thuế TNCN và giấy xác nhận tình trạng hôn nhân (nếu có yêu cầu)."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-12",
+      "procedure_name": "Cấp lại / gộp / chốt sổ Bảo hiểm xã hội (BHXH)",
+      "category": "Bảo hiểm xã hội",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Bảo hiểm xã hội 41/2024/QH15; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Cơ quan BHXH địa phương / Trung tâm Phục vụ hành chính công (hoặc VssID / Cổng DVCQG)",
+        "non_territorial": true,
+        "notes": "Có thể kiểm tra quá trình đóng BHXH trên ứng dụng VssID trước khi nộp hồ sơ cấp lại/gộp sổ."
+      },
+      "required_documents": [
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người lao động", "mandatory": true, "accept_copy": true },
+        { "doc_type": "ban_chinh_sao_y", "label": "Tờ khai tham gia, điều chỉnh thông tin BHXH (TK1-TS) hoặc sổ BHXH cũ (nếu còn)", "mandatory": true, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Trường hợp sai thông tin nhân thân trên sổ BHXH cần kèm giấy khai sinh hoặc CCCD để cơ quan BHXH đối chiếu."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-13",
+      "procedure_name": "Đăng ký khai tử",
+      "category": "Hộ tịch",
+      "frequency": "Thường gặp",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Hộ tịch 60/2014/QH13; Nghị định 123/2015/NĐ-CP; Thông tư 04/2020/TT-BTP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã nơi cư trú cuối cùng của người đã mất",
+        "non_territorial": false,
+        "notes": "Có thể thực hiện liên thông trực tuyến khai tử – xóa đăng ký thường trú – trợ cấp mai táng phí."
+      },
+      "required_documents": [
+        { "doc_type": "ban_chinh_sao_y", "label": "Giấy báo tử hoặc giấy tờ thay thế Giấy báo tử & Tờ khai đăng ký khai tử", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người đi đăng ký", "mandatory": true, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Thời hạn đi đăng ký khai tử thông thường là 15 ngày kể từ ngày có người chết theo Luật Hộ tịch."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-14",
+      "procedure_name": "Cấp bản sao trích lục hộ tịch (khai sinh, kết hôn...)",
+      "category": "Hộ tịch",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Hộ tịch 60/2014/QH13; Thông tư 04/2020/TT-BTP; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Cơ quan quản lý Cơ sở dữ liệu hộ tịch điện tử (UBND cấp xã bất kỳ / Cổng DVCQG)",
+        "non_territorial": true,
+        "notes": "Trường hợp đã số hóa hộ tịch có thể xin cấp bản sao trích lục không phụ thuộc nơi cư trú."
+      },
+      "required_documents": [
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người yêu cầu", "mandatory": true, "accept_copy": true },
+        { "doc_type": "ban_chinh_sao_y", "label": "Tờ khai cấp bản sao trích lục hộ tịch (hoặc thông tin số quyển/ngày đăng ký cũ nếu nhớ)", "mandatory": true, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Nếu dữ liệu hộ tịch cũ chưa được số hóa lên hệ thống điện tử, cần liên hệ nơi đã đăng ký hộ tịch ban đầu."
+      ]
     }
   ]
 }

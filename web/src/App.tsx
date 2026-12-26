@@ -549,7 +549,7 @@ export default function App() {
 
             <section>
               <h2 className="text-[17px] font-bold text-[#0f213d] mb-3.5">
-                8 thủ tục thường gặp được hỗ trợ
+                {PROCEDURES.length} thủ tục thường gặp được hỗ trợ
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {PROCEDURES.map((proc) => (
