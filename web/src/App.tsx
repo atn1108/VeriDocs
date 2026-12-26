@@ -5,10 +5,12 @@ import {
   ChevronRight,
   FileCheck2,
   FileText,
+  MessageSquare,
   Send,
   ShieldCheck,
   Trash2,
   UploadCloud,
+  X,
 } from 'lucide-react';
 import {
   DEFAULT_DEMO_MESSAGES,
@@ -61,6 +63,7 @@ export default function App() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
+  const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
 
   // Upload screen state
   const [selectedCode, setSelectedCode] = useState<string>(PROCEDURES[0]?.procedure_code ?? 'TTHC-01');
@@ -78,7 +81,27 @@ export default function App() {
   async function handleSendQuestion(e: React.FormEvent) {
     e.preventDefault();
     const text = question.trim();
-    if (!text || !result || sending) return;
+    if (!text || sending) return;
+
+    const contextResult: VerificationResult = result ?? {
+      sessionId: 'demo-general',
+      caseCode: 'HỎI-ĐÁP',
+      checkedDate: '',
+      userName: '',
+      procedureCode: selectedProcedure.procedure_code,
+      procedureTitle: selectedProcedure.procedure_name,
+      outcome: 'OUT_OF_SCOPE_OR_UNVERIFIED',
+      badgeText: '',
+      subtitle: 'Người dùng đang hỏi đáp chung về thủ tục hành chính trước khi tải hồ sơ.',
+      advice: '',
+      avgConfidence: 0,
+      checks: [],
+      receivingAgency: selectedProcedure.receiving_agency.name,
+      legalBasis: selectedProcedure.source.legal_basis,
+      sourceUrl: selectedProcedure.source.source_url,
+      questionsForOfficer: [],
+      dataMode: 'demo',
+    };
 
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
@@ -89,7 +112,7 @@ export default function App() {
     setQuestion('');
     setSending(true);
     try {
-      const { reply, citation } = await askSmartBot(text, result);
+      const { reply, citation } = await askSmartBot(text, contextResult);
       setMessages((prev) => [
         ...prev,
         {
@@ -548,6 +571,102 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* FLOATING CHATBOT (always reachable on Home & Upload tabs) */}
+      {tab !== 'result' && (
+        <div className="fixed bottom-5 right-5 z-30 flex flex-col items-end">
+          {chatDrawerOpen && (
+            <div className="mb-3 w-[360px] max-w-[calc(100vw-2.5rem)] rounded-2xl border border-slate-200 bg-white shadow-xl flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-[#10233f] text-white">
+                <div className="min-w-0">
+                  <div className="text-[14.5px] font-semibold leading-tight">
+                    Hỏi đáp dựa trên quy định
+                  </div>
+                  <div className="text-[11px] text-slate-300 truncate">
+                    Nguồn: Kho dữ liệu thủ tục hành chính
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setChatDrawerOpen(false)}
+                  aria-label="Đóng khung hỏi đáp"
+                  className="rounded-lg p-1 text-slate-200 hover:bg-white/10 transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="p-3.5 flex flex-col gap-3 max-h-[340px] min-h-[180px] overflow-y-auto bg-white">
+                {messages.length === 0 ? (
+                  <div className="text-[13px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    Hỏi bất kỳ điều gì về thủ tục hành chính, giấy tờ cần chuẩn bị, nơi nộp hoặc Luật Căn cước / Giao dịch điện tử.
+                  </div>
+                ) : (
+                  messages.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      <div
+                        className={`max-w-[90%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
+                          m.role === 'user'
+                            ? 'bg-[#eff1f4] text-slate-800'
+                            : 'bg-[#ebf2f9] text-[#132238] border border-[#dce7f3]'
+                        }`}
+                      >
+                        <p className="whitespace-pre-line">{m.content}</p>
+                        {m.citation && (
+                          <div className="mt-1.5 text-[11px] text-slate-500">
+                            Trích dẫn: {m.citation}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+                {sending && (
+                  <div className="text-xs text-slate-400 italic px-1">Đang tra cứu quy định...</div>
+                )}
+              </div>
+
+              <form onSubmit={handleSendQuestion} className="p-3 border-t border-slate-100 bg-white">
+                <div className="flex items-end gap-2">
+                  <textarea
+                    value={question}
+                    onChange={(e) => setQuestion(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSendQuestion(e);
+                      }
+                    }}
+                    rows={2}
+                    placeholder="Gõ câu hỏi của bác/anh chị..."
+                    className="flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-[13px] focus:border-[#0f213d] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !question.trim()}
+                    aria-label="Gửi câu hỏi"
+                    className="h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-xl bg-[#10233f] hover:bg-[#19335b] disabled:opacity-50 text-white transition-colors"
+                  >
+                    <Send className="h-4 w-4" />
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setChatDrawerOpen((open) => !open)}
+            className="inline-flex items-center gap-2 rounded-full bg-[#10233f] hover:bg-[#19335b] text-white px-4 py-3 text-[14px] font-semibold shadow-lg transition-colors"
+          >
+            <MessageSquare className="h-4 w-4" />
+            <span>{chatDrawerOpen ? 'Thu gọn' : 'Hỏi đáp quy định'}</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
