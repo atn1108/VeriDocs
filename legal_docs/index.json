@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-26T15:32:39+07:00",
+  "generated_at": "2026-12-26T18:37:10+07:00",
   "tvpl_probe": {
     "accessible": true,
     "status": 200,
     "length": 258773
   },
-  "total": 13,
-  "downloaded_with_pdf": 13,
+  "total": 21,
+  "downloaded_with_pdf": 21,
   "metadata_only": 0,
   "documents": [
     {
@@ -289,6 +289,169 @@
         "legal_docs/pdfs/nd_123_2015_huong_dan_ho_tich.pdf"
       ],
       "status": "downloaded"
+    },
+    {
+      "slug": "tt_01_2020_btp_chung_thuc",
+      "code": "01/2020/TT-BTP",
+      "topic": "Hướng dẫn chi tiết Nghị định 23/2015/NĐ-CP về chứng thực",
+      "role_in_veridocs": "Chi tiết nghiệp vụ chứng thực bản sao, chứng thực chữ ký, lời chứng (TTHC-01, TTHC-07)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=01/2020/TT-BTP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/tt_01_2020_btp_chung_thuc.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "01/2020/TT-BTP 03/03/2020",
+        "ngay_ban_hanh": "03/03/2020",
+        "trich_yeu": "Quy định chi tiết và hướng dẫn thi hành một số điều của Nghị định số 23/2015/NĐ-CP ngày 16 tháng 02 năm 2015 của Chính phủ về cấp bản sao từ sổ gốc, chứng thực bản sao từ bản chính, chứng thực chữ ký và chứng thực hợp đồng, giao dịch 03/03/2020 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/03/01-btp.signed.pdf"
+      ]
+    },
+    {
+      "slug": "tt_04_2020_btp_ho_tich",
+      "code": "04/2020/TT-BTP",
+      "topic": "Hướng dẫn thi hành Luật Hộ tịch và Nghị định 123/2015/NĐ-CP",
+      "role_in_veridocs": "Chi tiết ủy quyền đăng ký hộ tịch, khai sinh, kết hôn, giấy độc thân (TTHC-02, TTHC-03, TTHC-08)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=04/2020/TT-BTP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/tt_04_2020_btp_ho_tich.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "04/2020/TT-BTP 28/05/2020",
+        "ngay_ban_hanh": "28/05/2020",
+        "trich_yeu": "Quy định chi tiết thi hành một số điều của Luật hộ tịch và Nghị định số 123/2015/NĐ-CP ngày 15 tháng 11 năm 2015 của Chính phủ quy định chi tiết một số điều và biện pháp thi hành Luật hộ tịch 28/05/2020 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/07/04-btp.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_104_2022_bo_so_ho_khau",
+      "code": "104/2022/NĐ-CP",
+      "topic": "Sửa đổi quy định liên quan bỏ sổ hộ khẩu giấy, sổ tạm trú giấy",
+      "role_in_veridocs": "Thay thế sổ hộ khẩu giấy bằng dữ liệu dân cư/VNeID/CT07 (TTHC-04, TTHC-05)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=104/2022/NĐ-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_104_2022_bo_so_ho_khau.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "104/2022/NĐ-CP 21/12/2022",
+        "ngay_ban_hanh": "21/12/2022",
+        "trich_yeu": "Sửa đổi, bổ sung một số điều của các nghị định liên quan đến việc nộp, xuất trình sổ hộ khẩu, sổ tạm trú giấy khi thực hiện thủ tục hành chính, cung cấp dịch vụ công 21/12/2022 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2022/12/104-cp.signed.pdf"
+      ]
+    },
+    {
+      "slug": "tt_66_2023_bca_cu_tru",
+      "code": "66/2023/TT-BCA",
+      "topic": "Hướng dẫn biểu mẫu đăng ký cư trú (CT01, CT07...)",
+      "role_in_veridocs": "Chi tiết biểu mẫu CT01, CT07, đăng ký thường trú/tạm trú (TTHC-04, TTHC-05)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=66/2023/TT-BCA",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/tt_66_2023_bca_cu_tru.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "66/2023/TT-BCA 17/11/2023",
+        "ngay_ban_hanh": "17/11/2023",
+        "trich_yeu": "Sửa đổi, bổ sung một số điều của Thông tư số 55/2021/TT-BCA ngày 15 tháng 5 năm 2021 của Bộ trưởng Bộ Công an quy định chi tiết một số điều và biện pháp thi hành Luật Cư trú; Thông tư số 56/2021/TT-BCA ngày 15 tháng 5 năm 2021 của Bộ trưởng Bộ Công an quy định về biểu mẫu trong đăng ký, quản lý cư trú; Thông tư số 57/2021/TT-BCA ngày 15 tháng 5 năm 2021 của Bộ trưởng Bộ Công an quy định về quy trình đăng ký cư trú 17/11/2023 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/12/66-bca.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_52_2014_hon_nhan_gia_dinh",
+      "code": "52/2014/QH13",
+      "topic": "Luật Hôn nhân và gia đình",
+      "role_in_veridocs": "Điều kiện kết hôn, ly hôn, tình trạng hôn nhân (TTHC-03, TTHC-08)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=52/2014/QH13",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_52_2014_hon_nhan_gia_dinh.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "52/2014/QH13 19/06/2014",
+        "ngay_ban_hanh": "19/06/2014",
+        "trich_yeu": "LUẬT HÔN NHÂN VÀ GIA ĐÌNH 19/06/2014 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/08/52_honnhan_gd.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_31_2024_dat_dai",
+      "code": "31/2024/QH15",
+      "topic": "Luật Đất đai 2024",
+      "role_in_veridocs": "Chứng minh quyền sử dụng đất/chỗ ở hợp pháp, thủ tục sổ đỏ thường gặp",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=31/2024/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_31_2024_dat_dai.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "31/2024/QH15 18/01/2024",
+        "ngay_ban_hanh": "18/01/2024",
+        "trich_yeu": "Luật Đất đai 18/01/2024 Tài liệu đính kèm Tài liệu đính kèm Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_1.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_2.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/31-2024-qh15_3.pdf"
+      ]
+    },
+    {
+      "slug": "luat_36_2024_atgt_duong_bo",
+      "code": "36/2024/QH15",
+      "topic": "Luật Trật tự, an toàn giao thông đường bộ",
+      "role_in_veridocs": "Giấy phép lái xe, đăng ký xe và giấy tờ giao thông thường ngày",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=36/2024/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_36_2024_atgt_duong_bo.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "36/2024/QH15 27/06/2024",
+        "ngay_ban_hanh": "27/06/2024",
+        "trich_yeu": "Luật Trật tự, an toàn giao thông đường bộ 27/06/2024 Tài liệu đính kèm Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/36-2024-qh15.pdf",
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/36-2024-qh15_tiep.pdf"
+      ]
+    },
+    {
+      "slug": "luat_41_2024_bhxh",
+      "code": "41/2024/QH15",
+      "topic": "Luật Bảo hiểm xã hội 2024",
+      "role_in_veridocs": "Thủ tục bảo hiểm xã hội, sổ BHXH, hưởng chế độ thường gặp",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=41/2024/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_41_2024_bhxh.pdf"
+      ],
+      "metadata": {
+        "so_ky_hieu": "41/2024/QH15 29/06/2024",
+        "ngay_ban_hanh": "29/06/2024",
+        "trich_yeu": "Luật Bảo hiểm xã hội 29/06/2024 Tài liệu đính kèm"
+      },
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/9/41-2024-qh15.pdf"
+      ]
     }
   ]
 }

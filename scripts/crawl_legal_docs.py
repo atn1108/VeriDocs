@@ -117,6 +117,54 @@ TARGET_DOCUMENTS: List[Dict[str, str]] = [
         "topic": "Luật Cư trú",
         "role": "Rule nghiệp vụ thường trú, tạm trú, xác nhận cư trú (TTHC-04, TTHC-05)",
     },
+    {
+        "slug": "tt_01_2020_btp_chung_thuc",
+        "code": "01/2020/TT-BTP",
+        "topic": "Hướng dẫn chi tiết Nghị định 23/2015/NĐ-CP về chứng thực",
+        "role": "Chi tiết nghiệp vụ chứng thực bản sao, chứng thực chữ ký, lời chứng (TTHC-01, TTHC-07)",
+    },
+    {
+        "slug": "tt_04_2020_btp_ho_tich",
+        "code": "04/2020/TT-BTP",
+        "topic": "Hướng dẫn thi hành Luật Hộ tịch và Nghị định 123/2015/NĐ-CP",
+        "role": "Chi tiết ủy quyền đăng ký hộ tịch, khai sinh, kết hôn, giấy độc thân (TTHC-02, TTHC-03, TTHC-08)",
+    },
+    {
+        "slug": "nd_104_2022_bo_so_ho_khau",
+        "code": "104/2022/NĐ-CP",
+        "topic": "Sửa đổi quy định liên quan bỏ sổ hộ khẩu giấy, sổ tạm trú giấy",
+        "role": "Thay thế sổ hộ khẩu giấy bằng dữ liệu dân cư/VNeID/CT07 (TTHC-04, TTHC-05)",
+    },
+    {
+        "slug": "tt_66_2023_bca_cu_tru",
+        "code": "66/2023/TT-BCA",
+        "topic": "Hướng dẫn biểu mẫu đăng ký cư trú (CT01, CT07...)",
+        "role": "Chi tiết biểu mẫu CT01, CT07, đăng ký thường trú/tạm trú (TTHC-04, TTHC-05)",
+    },
+    {
+        "slug": "luat_52_2014_hon_nhan_gia_dinh",
+        "code": "52/2014/QH13",
+        "topic": "Luật Hôn nhân và gia đình",
+        "role": "Điều kiện kết hôn, ly hôn, tình trạng hôn nhân (TTHC-03, TTHC-08)",
+    },
+    {
+        "slug": "luat_31_2024_dat_dai",
+        "code": "31/2024/QH15",
+        "topic": "Luật Đất đai 2024",
+        "role": "Chứng minh quyền sử dụng đất/chỗ ở hợp pháp, thủ tục sổ đỏ thường gặp",
+    },
+    {
+        "slug": "luat_36_2024_atgt_duong_bo",
+        "code": "36/2024/QH15",
+        "topic": "Luật Trật tự, an toàn giao thông đường bộ",
+        "role": "Giấy phép lái xe, đăng ký xe và giấy tờ giao thông thường ngày",
+    },
+    {
+        "slug": "luat_41_2024_bhxh",
+        "code": "41/2024/QH15",
+        "topic": "Luật Bảo hiểm xã hội 2024",
+        "role": "Thủ tục bảo hiểm xã hội, sổ BHXH, hưởng chế độ thường gặp",
+    },
 ]
 
 
