@@ -87,6 +87,19 @@ export const DEFAULT_DEMO_MESSAGES: ChatMessage[] = [
   },
 ];
 
+async function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const res = String(reader.result || '');
+      const idx = res.indexOf(',');
+      resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    };
+    reader.onerror = () => reject(new Error('Không thể đọc tệp tải lên.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 function formatTodayVN(): string {
   const d = new Date();
   const dd = String(d.getDate()).padStart(2, '0');
@@ -186,10 +199,72 @@ export async function runVerification(
     };
   }
 
-  // 2) Standalone Vercel mode (plus optional Supabase persistence)
+  // 2) Vercel Serverless live upload to VNPT IDG + real check + optional Supabase persistence
+  const vnptUploads: { filename: string; ok: boolean; fileHash?: string | null; ocrStatus?: string; error?: string }[] = [];
+  for (const f of files.slice(0, 4)) {
+    if (f.size <= 8 * 1024 * 1024) {
+      try {
+        const base64Data = await fileToBase64(f);
+        const resp = await fetch('/api/ocr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: f.name,
+            mimeType: f.type,
+            base64Data,
+            title: `${procedure.procedure_code} - ${f.name}`,
+          }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          vnptUploads.push({
+            filename: f.name,
+            ok: Boolean(data.ok),
+            fileHash: data.fileHash,
+            ocrStatus: data.ocrStatus,
+          });
+        } else {
+          const errData = await resp.json().catch(() => ({}));
+          vnptUploads.push({
+            filename: f.name,
+            ok: false,
+            error: errData.error || `HTTP ${resp.status}`,
+          });
+        }
+      } catch (e) {
+        vnptUploads.push({
+          filename: f.name,
+          ok: false,
+          error: e instanceof Error ? e.message : 'Lỗi kết nối /api/ocr',
+        });
+      }
+    }
+  }
+
   const lowerNames = files.map((f) => f.name.toLowerCase());
   const checks: CheckItem[] = [];
   let missingMandatory = 0;
+
+  // Report live VNPT IDG upload results
+  for (const u of vnptUploads) {
+    if (u.ok) {
+      checks.push({
+        id: `vnpt-${u.filename}`,
+        tone: 'success',
+        title: `Đã tải thật lên VNPT IDG: ${u.filename}`,
+        detail: u.fileHash
+          ? `Mã file hash: ${u.fileHash} • Trạng thái OCR: ${u.ocrStatus === 'ocr_done' ? 'Hoàn tất đọc OCR' : 'Chờ cấu hình URL OCR (VNPT_SMARTREADER_OCR_URL)'}`
+          : 'Upload thành công lên cổng VNPT IDG.',
+      });
+    } else if (u.error) {
+      checks.push({
+        id: `vnpt-err-${u.filename}`,
+        tone: 'warning',
+        title: `Chưa gửi được tệp '${u.filename}' lên VNPT IDG`,
+        detail: u.error,
+      });
+    }
+  }
 
   for (const req of procedure.required_documents) {
     const matched = lowerNames.some((n) => {
@@ -327,6 +402,36 @@ export async function askSmartBot(
       const firstCite = data.citations?.[0]?.legal_code || result.legalBasis;
       return { reply: data.reply, citation: firstCite };
     }
+  }
+
+  // Try live Vercel Serverless RAG endpoint (/api/chat) backed by legal_docs/kb_chunks.jsonl
+  try {
+    const ragResp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        question,
+        procedureTitle: result.procedureTitle,
+        receivingAgency: result.receivingAgency,
+        legalBasis: result.legalBasis,
+        issues: result.checks.filter((c) => c.tone === 'error' || c.tone === 'warning'),
+      }),
+    });
+    if (ragResp.ok) {
+      const ragData = await ragResp.json();
+      if (ragData?.reply) {
+        const cite = ragData.citation || result.legalBasis;
+        if (supabase && !result.sessionId.startsWith('demo-')) {
+          await supabase.from('chat_messages').insert([
+            { session_id: result.sessionId, role: 'user', content: question },
+            { session_id: result.sessionId, role: 'assistant', content: ragData.reply, citations: ragData.citations || [{ source: cite }] },
+          ]);
+        }
+        return { reply: ragData.reply, citation: cite };
+      }
+    }
+  } catch {
+    // Fallback to local summary if serverless endpoint unavailable
   }
 
   const q = question.toLowerCase();

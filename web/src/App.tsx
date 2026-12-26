@@ -57,9 +57,9 @@ function bannerClasses(outcome: VerificationResult['outcome']): {
 }
 
 export default function App() {
-  const [tab, setTab] = useState<ViewTab>('result');
-  const [result, setResult] = useState<VerificationResult | null>(DEFAULT_DEMO_RESULT);
-  const [messages, setMessages] = useState<ChatMessage[]>(DEFAULT_DEMO_MESSAGES);
+  const [tab, setTab] = useState<ViewTab>('upload');
+  const [result, setResult] = useState<VerificationResult | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [sending, setSending] = useState(false);
 
