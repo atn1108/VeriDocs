@@ -14,19 +14,57 @@ interface DocTypeDef {
 }
 const DOC_TYPES: DocTypeDef[] = documentTypesJson.document_types as DocTypeDef[];
 
-function classifyTextWithRules(text: string): string {
+const ADMIN_DOC_SIGNALS = [
+  'cộng hòa xã hội chủ nghĩa việt nam',
+  'độc lập - tự do - hạnh phúc',
+  'ủy ban nhân dân',
+  'ubnd',
+  'bộ công an',
+  'giấy chứng nhận',
+  'giấy khai sinh',
+  'giấy chứng sinh',
+  'thẻ căn cước',
+  'căn cước công dân',
+  'số định danh cá nhân',
+  'tờ khai',
+  'hợp đồng',
+  'chứng chỉ',
+  'bằng tốt nghiệp',
+  'quyết định',
+  'sơ yếu lý lịch',
+  'mẫu ct01',
+  'mẫu ct07',
+];
+
+function classifyTextWithRules(text: string): { docType: string; label: string; isAdminDoc: boolean } {
   const norm = text.toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!norm) return 'unknown';
+  if (!norm) return { docType: 'unknown', label: 'Chưa xác định', isAdminDoc: false };
+
+  const hasAdminSignal = ADMIN_DOC_SIGNALS.some((sig) => norm.includes(sig));
+
   let best = 'unknown';
-  let bestHits = 0;
+  let bestLabel = 'Chưa xác định (ngoài phạm vi)';
+  let bestScore = 0;
+
   for (const dt of DOC_TYPES) {
-    const hits = dt.keywords.reduce((acc, kw) => acc + (norm.includes(kw.toLowerCase()) ? 1 : 0), 0);
-    if (hits > bestHits) {
-      bestHits = hits;
+    const kws = dt.keywords.map((k) => k.toLowerCase());
+    const hits = kws.filter((kw) => norm.includes(kw));
+    const hasPrimaryTitle = kws.length > 0 && norm.includes(kws[0]);
+    // Require either the primary document title match OR >= 2 distinct keyword hits
+    if (!hasPrimaryTitle && hits.length < 2) continue;
+    const score = (hasPrimaryTitle ? 2 : 0) + hits.length;
+    if (score > bestScore) {
+      bestScore = score;
       best = dt.doc_type;
+      bestLabel = dt.label;
     }
   }
-  return best;
+
+  return {
+    docType: best,
+    label: bestLabel,
+    isAdminDoc: best !== 'unknown' || hasAdminSignal,
+  };
 }
 
 export const DEFAULT_DEMO_RESULT: VerificationResult = {
@@ -233,6 +271,8 @@ export async function runVerification(
     numPages?: number;
     serverVersion?: string | null;
     detectedDocType?: string;
+    detectedLabel?: string;
+    isAdminDoc?: boolean;
     error?: string;
   }
   const vnptUploads: VnptUploadResult[] = [];
@@ -253,6 +293,7 @@ export async function runVerification(
         const data = await resp.json().catch(() => ({}));
         if (resp.ok && data.ok) {
           const rawText = String(data.rawText || '');
+          const cls = classifyTextWithRules(rawText);
           vnptUploads.push({
             filename: f.name,
             ok: true,
@@ -262,7 +303,9 @@ export async function runVerification(
             avgConfidence: typeof data.avgConfidence === 'number' ? data.avgConfidence : null,
             numPages: data.numPages,
             serverVersion: data.serverVersion,
-            detectedDocType: classifyTextWithRules(rawText),
+            detectedDocType: cls.docType,
+            detectedLabel: cls.label,
+            isAdminDoc: cls.isAdminDoc,
           });
         } else {
           vnptUploads.push({
@@ -283,6 +326,8 @@ export async function runVerification(
 
   const lowerNames = files.map((f) => f.name.toLowerCase());
   const detectedTypes = new Set(vnptUploads.map((u) => u.detectedDocType).filter((t) => t && t !== 'unknown'));
+  const hasAnyOcrSuccess = vnptUploads.some((u) => u.ok);
+  const anyAdminDoc = vnptUploads.some((u) => u.ok && u.isAdminDoc);
   const combinedOcrText = vnptUploads.map((u) => u.rawText || '').join('\n');
   const checks: CheckItem[] = [];
   let missingMandatory = 0;
@@ -295,10 +340,13 @@ export async function runVerification(
       const excerpt = (u.rawText || '').replace(/\s+/g, ' ').slice(0, 140);
       checks.push({
         id: `vnpt-${u.filename}`,
-        tone: u.avgConfidence != null && u.avgConfidence < 0.75 ? 'warning' : 'success',
+        tone:
+          !u.isAdminDoc || (u.avgConfidence != null && u.avgConfidence < 0.75)
+            ? 'warning'
+            : 'success',
         title: `VNPT SmartReader OCR xong: ${u.filename} (${charCount} ký tự • ${confPct})`,
         detail: excerpt
-          ? `Loại nhận diện: ${u.detectedDocType} • Trích đoạn: "${excerpt}${charCount > 140 ? '...' : ''}"`
+          ? `Loại nhận diện: ${u.detectedLabel || u.detectedDocType} • Trích đoạn: "${excerpt}${charCount > 140 ? '...' : ''}"`
           : `Hash: ${u.fileHash} • Ảnh không phát hiện chữ đọc được hoặc mờ (${u.numPages || 1} trang).`,
       });
     } else if (u.error) {
@@ -309,6 +357,16 @@ export async function runVerification(
         detail: u.error,
       });
     }
+  }
+
+  // Flag clearly unrelated / non-administrative images immediately
+  if (hasAnyOcrSuccess && !anyAdminDoc) {
+    checks.push({
+      id: 'not-admin-doc',
+      tone: 'error',
+      title: 'Tài liệu tải lên không giống giấy tờ hành chính hợp lệ',
+      detail: `Không tìm thấy dấu hiệu biểu mẫu hành chính (tiêu ngữ, tên giấy tờ, cơ quan cấp...) liên quan đến "${procedure.procedure_name}". Vui lòng kiểm tra lại ảnh đã tải hoặc hỏi cán bộ bộ phận một cửa.`,
+    });
   }
 
   // Real pattern checks on OCR text (CCCD 12 digits & malformed Vietnamese date)
@@ -339,7 +397,7 @@ export async function runVerification(
       if (req.doc_type === 'giay_chung_sinh') return n.includes('chung_sinh') || n.includes('birth');
       if (req.doc_type === 'to_khai_khai_sinh') return n.includes('khai_sinh');
       if (req.doc_type === 'giay_to_cho_o_hop_phap') return n.includes('thue') || n.includes('so_do') || n.includes('cho_o');
-      if (req.doc_type === 'ban_chinh_sao_y') return files.length > 0;
+      if (req.doc_type === 'ban_chinh_sao_y') return anyAdminDoc;
       if (req.doc_type === 'giay_to_chung_thuc_chu_ky') return n.includes('chu_ky') || n.includes('syll') || n.includes('cam_ket');
       if (req.doc_type.includes('ket_hon')) return n.includes('ket_hon');
       if (req.doc_type.includes('hon_nhan')) return n.includes('hon_nhan') || n.includes('doc_than');
@@ -398,11 +456,13 @@ export async function runVerification(
   }
 
   const outcome =
-    avgConfidence < 0.75
+    hasAnyOcrSuccess && !anyAdminDoc
       ? 'OUT_OF_SCOPE_OR_UNVERIFIED'
-      : missingMandatory > 0
-        ? 'NEEDS_FIX'
-        : 'PASS_PRECHECK';
+      : avgConfidence < 0.75
+        ? 'OUT_OF_SCOPE_OR_UNVERIFIED'
+        : missingMandatory > 0
+          ? 'NEEDS_FIX'
+          : 'PASS_PRECHECK';
 
   const result: VerificationResult = {
     sessionId: crypto.randomUUID(),
