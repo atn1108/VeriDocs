@@ -37,17 +37,124 @@ const STOPWORDS = new Set([
   'rồi', 'này', 'đó', 'kia', 'một', 'các', 'những', 'với', 'tại', 'từ', 'đến', 'về', 'trên', 'dưới',
   'trong', 'ngoài', 'để', 'nếu', 'thì', 'mà', 'hay', 'hoặc', 'nhưng', 'vì', 'do', 'nên', 'cũng',
   'đang', 'đã', 'sẽ', 'làm', 'xem', 'lấy', 'xin', 'ơi', 'ạ', 'nhé', 'nha', 'hỏi', 'nói', 'biết',
-  'the', 'is', 'are', 'of', 'to', 'in', 'for', 'and', 'or', 'me', 'my', 'you', 'what', 'who',
 ]);
 
-function normalize(str) {
-  return String(str || '').toLowerCase().trim();
+function retrieveChunks(question, topK = 4) {
+  const tokens = [
+    ...new Set(
+      String(question || '')
+        .toLowerCase()
+        .split(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]+/i)
+        .filter((t) => t.length >= 2 && !STOPWORDS.has(t))
+    ),
+  ];
+  if (tokens.length === 0) return [];
+
+  return loadChunks()
+    .map((ch) => {
+      const wordSet = new Set(
+        (ch.text || '')
+          .toLowerCase()
+          .split(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]+/i)
+          .filter(Boolean)
+      );
+      let score = 0;
+      for (const t of tokens) {
+        if (wordSet.has(t)) score += 1;
+      }
+      return { score, ratio: score / tokens.length, ch };
+    })
+    .filter((x) => (tokens.length >= 2 ? x.score >= 2 && x.ratio >= 0.34 : x.score >= 1))
+    .sort((a, b) => b.score - a.score || b.ratio - a.ratio)
+    .slice(0, topK)
+    .map((x) => x.ch);
 }
 
-function tokenizeMeaningful(question) {
-  return normalize(question)
-    .split(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]+/i)
-    .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
+function buildSystemPrompt({ procedureTitle, receivingAgency, legalBasis, issues, chunks }) {
+  const lines = [
+    'Bạn là trợ lý AI của VeriDocs — hệ thống hỗ trợ người dân tự kiểm tra sơ bộ hồ sơ hành chính Việt Nam.',
+    'Nguyên tắc:',
+    '- Trả lời tự nhiên, ngắn gọn, dễ hiểu bằng tiếng Việt (giọng lịch sự, rõ ràng).',
+    '- Tuyệt đối không tiết lộ API key, access token, biến môi trường hay cấu hình nội bộ.',
+    '- Không thay thế cán bộ tiếp nhận, không khẳng định chắc chắn hồ sơ sẽ được duyệt.',
+    '- Nếu không có căn cứ pháp lý chắc chắn trong ngữ cảnh, hãy nói rõ là cần hỏi cán bộ tại bộ phận Một cửa để xác minh.',
+    '- Nếu người dùng hỏi chuyện bình thường/chào hỏi, cứ trò chuyện tự nhiên, không ép chèn trích dẫn luật không liên quan.',
+  ];
+
+  if (procedureTitle) {
+    lines.push(`\nThủ tục người dùng đang xem: ${procedureTitle}`);
+    if (receivingAgency) lines.push(`Nơi tiếp nhận tham khảo: ${receivingAgency}`);
+    if (legalBasis) lines.push(`Căn cứ pháp lý tham khảo: ${legalBasis}`);
+  }
+
+  if (Array.isArray(issues) && issues.length > 0) {
+    lines.push('\nKết quả kiểm tra sơ bộ hiện tại của hồ sơ:');
+    for (const iss of issues.slice(0, 6)) {
+      lines.push(`- [${iss.tone || 'info'}] ${iss.title || iss.message}${iss.detail ? `: ${iss.detail}` : ''}`);
+    }
+  }
+
+  if (chunks.length > 0) {
+    lines.push('\nTrích đoạn pháp lý truy xuất từ kho dữ liệu VeriDocs (chỉ dùng khi liên quan):');
+    for (const ch of chunks) {
+      lines.push(`- (${ch.legal_code || 'Văn bản'}): ${(ch.text || '').replace(/\s+/g, ' ').slice(0, 500)}`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+async function callOpenAICompatible({ url, apiKey, model, messages }) {
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model,
+      messages,
+      temperature: 0.4,
+      max_tokens: 700,
+    }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data?.error?.message || `LLM HTTP ${resp.status}`);
+  }
+  const reply = data?.choices?.[0]?.message?.content;
+  if (!reply) throw new Error('LLM không trả về nội dung.');
+  return reply.trim();
+}
+
+async function callGeminiDirect({ apiKey, model, systemPrompt, history, question }) {
+  const contents = [];
+  for (const m of history.slice(-10)) {
+    if (!m?.content) continue;
+    contents.push({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: String(m.content) }],
+    });
+  }
+  contents.push({ role: 'user', parts: [{ text: question }] });
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      generationConfig: { temperature: 0.4, maxOutputTokens: 700 },
+    }),
+  });
+  const data = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    throw new Error(data?.error?.message || `Gemini HTTP ${resp.status}`);
+  }
+  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!reply) throw new Error('Gemini không trả về nội dung.');
+  return reply.trim();
 }
 
 export default async function handler(req, res) {
@@ -56,111 +163,119 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { question, procedureTitle, receivingAgency, legalBasis, issues } = req.body || {};
+  const { question, history = [], procedureTitle, receivingAgency, legalBasis, issues } = req.body || {};
   if (!question || typeof question !== 'string' || !question.trim()) {
     return res.status(400).json({ error: 'Thiếu câu hỏi.' });
   }
 
-  const qNorm = normalize(question);
+  const chunks = retrieveChunks(question, 4);
+  const citations = chunks.map((c) => ({
+    chunk_id: c.chunk_id,
+    legal_code: c.legal_code,
+    topic: c.topic,
+    source_url: c.source_url,
+  }));
+  const citeLabel = [...new Set(chunks.map((c) => c.legal_code).filter(Boolean))].join(', ');
+  const systemPrompt = buildSystemPrompt({ procedureTitle, receivingAgency, legalBasis, issues, chunks });
 
-  // 1) Guard: secret / token / key requests
-  if (/(access[_\s-]*token|api[_\s-]*key|token[_\s-]*(id|key)|secret|bearer|mật khẩu|mat khau|env\b)/.test(qNorm)) {
-    return res.status(200).json({
-      grounded: false,
-      reply:
-        'Tôi không cung cấp access token, API key hay thông tin xác thực nội bộ của hệ thống. Tôi chỉ hỗ trợ giải đáp thủ tục hành chính và kết quả kiểm tra sơ bộ hồ sơ.',
-      citation: '',
-      citations: [],
-    });
-  }
-
-  // 2) Guard: identity / greeting questions
-  if (/^(mày là ai|bạn là ai|bạn tên gì|ai đây|hello|hi|xin chào|chào|chào bạn)/.test(qNorm)) {
-    return res.status(200).json({
-      grounded: true,
-      reply:
-        'Tôi là trợ lý hỏi đáp của VeriDocs — hỗ trợ tra cứu thành phần hồ sơ, nơi tiếp nhận và các quy định thủ tục hành chính cơ bản dựa trên kho dữ liệu pháp lý.',
-      citation: '',
-      citations: [],
-    });
-  }
-
-  const tokens = tokenizeMeaningful(question);
-  const uniqueTokens = [...new Set(tokens)];
-
-  // 3) If asking directly about current dossier result / where to submit
-  const asksCurrentDossier = /(nộp ở đâu|ở đâu|địa chỉ|quầy|hồ sơ này|giấy tờ gì|cần gì|thiếu gì|bao lâu|lệ phí|sửa sao|chứng thực|khai sinh|kết hôn|thường trú|tạm trú|ct01|ct07|căn cước|cccd|độc thân)/.test(qNorm);
-
-  const chunks = loadChunks();
-  const scored = uniqueTokens.length
-    ? chunks
-        .map((ch) => {
-          const wordSet = new Set(
-            (ch.text || '')
-              .toLowerCase()
-              .split(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]+/i)
-              .filter(Boolean)
-          );
-          let matchedCount = 0;
-          for (const tok of uniqueTokens) {
-            if (wordSet.has(tok)) matchedCount += 1;
-          }
-          return { score: matchedCount, ratio: matchedCount / uniqueTokens.length, ch };
-        })
-        .filter((x) => (uniqueTokens.length >= 2 ? x.score >= 2 && x.ratio >= 0.5 : x.score >= 1) && (asksCurrentDossier || x.score >= 3))
-        .sort((a, b) => b.score - a.score || b.ratio - a.ratio)
-        .slice(0, 3)
+  const safeHistory = Array.isArray(history)
+    ? history
+        .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+        .slice(-10)
     : [];
 
-  const lines = [];
-  let citations = [];
+  const chatMessages = [
+    { role: 'system', content: systemPrompt },
+    ...safeHistory.map((m) => ({ role: m.role, content: m.content })),
+    { role: 'user', content: question.trim() },
+  ];
 
-  if (asksCurrentDossier && procedureTitle && Array.isArray(issues) && issues.length > 0 && /(hồ sơ này|thiếu gì|sửa sao|lỗi)/.test(qNorm)) {
-    lines.push(`Với hồ sơ "${procedureTitle}" hiện tại, các mục cần lưu ý là:`);
-    for (const iss of issues.slice(0, 4)) {
-      lines.push(`- ${iss.title || iss.message}`);
+  try {
+    // 1. VNPT SmartBot (when provided by BTC/VNPT)
+    if (process.env.VNPT_SMARTBOT_ENDPOINT && process.env.VNPT_SMARTBOT_TOKEN) {
+      const resp = await fetch(process.env.VNPT_SMARTBOT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.VNPT_SMARTBOT_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ question: question.trim(), context: systemPrompt, history: safeHistory }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.ok && (data.answer || data.reply)) {
+        return res.status(200).json({
+          grounded: chunks.length > 0,
+          provider: 'vnpt-smartbot',
+          reply: String(data.answer || data.reply).trim(),
+          citation: citeLabel,
+          citations,
+        });
+      }
     }
-    if (receivingAgency) {
-      lines.push(`Nơi tiếp nhận tham khảo: ${receivingAgency}.`);
+
+    // 2. Vercel AI Gateway
+    if (process.env.AI_GATEWAY_API_KEY) {
+      const reply = await callOpenAICompatible({
+        url: 'https://ai-gateway.vercel.sh/v1/chat/completions',
+        apiKey: process.env.AI_GATEWAY_API_KEY,
+        model: process.env.LLM_MODEL || 'google/gemini-2.5-flash',
+        messages: chatMessages,
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'vercel-ai-gateway', reply, citation: citeLabel, citations });
     }
-  } else if (asksCurrentDossier && procedureTitle && /(nộp ở đâu|ở đâu|địa chỉ|quầy)/.test(qNorm)) {
-    lines.push(
-      `Với thủ tục "${procedureTitle}", nơi tiếp nhận tham khảo: ${receivingAgency || 'UBND / Trung tâm Phục vụ hành chính công có thẩm quyền'}.`
-    );
-  }
 
-  if (scored.length > 0) {
-    const top = scored[0].ch;
-    const excerpt = (top.text || '').replace(/\s+/g, ' ').slice(0, 320);
-    lines.push(`Trích đoạn liên quan (${top.legal_code || 'Văn bản pháp luật'}): "${excerpt}..."`);
-    citations = scored.map((s) => ({
-      chunk_id: s.ch.chunk_id,
-      legal_code: s.ch.legal_code,
-      topic: s.ch.topic,
-      source_url: s.ch.source_url,
-    }));
-  }
+    // 3. Google Gemini direct API
+    if (process.env.GEMINI_API_KEY) {
+      const reply = await callGeminiDirect({
+        apiKey: process.env.GEMINI_API_KEY,
+        model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+        systemPrompt,
+        history: safeHistory,
+        question: question.trim(),
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'gemini', reply, citation: citeLabel, citations });
+    }
 
-  if (lines.length === 0) {
-    return res.status(200).json({
-      grounded: false,
-      reply:
-        'Chưa có thông tin phù hợp trong kho dữ liệu thủ tục hành chính để trả lời câu hỏi này. Bạn có thể hỏi cụ thể về giấy tờ cần chuẩn bị, nơi nộp hồ sơ, Luật Căn cước hoặc Luật Giao dịch điện tử.',
-      citation: '',
-      citations: [],
+    // 4. Groq (fast free tier)
+    if (process.env.GROQ_API_KEY) {
+      const reply = await callOpenAICompatible({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        apiKey: process.env.GROQ_API_KEY,
+        model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+        messages: chatMessages,
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'groq', reply, citation: citeLabel, citations });
+    }
+
+    // 5. OpenRouter / OpenAI
+    if (process.env.OPENROUTER_API_KEY) {
+      const reply = await callOpenAICompatible({
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        apiKey: process.env.OPENROUTER_API_KEY,
+        model: process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash',
+        messages: chatMessages,
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'openrouter', reply, citation: citeLabel, citations });
+    }
+
+    if (process.env.OPENAI_API_KEY) {
+      const reply = await callOpenAICompatible({
+        url: 'https://api.openai.com/v1/chat/completions',
+        apiKey: process.env.OPENAI_API_KEY,
+        model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+        messages: chatMessages,
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'openai', reply, citation: citeLabel, citations });
+    }
+
+    // No fake hardcoded chatbot reply — report clearly that an LLM key must be configured
+    return res.status(503).json({
+      error: 'Chưa cấu hình API key cho LLM chatbot (cần một trong: AI_GATEWAY_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, OPENAI_API_KEY hoặc VNPT_SMARTBOT_TOKEN).',
+      needsKey: true,
+    });
+  } catch (err) {
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : 'Lỗi gọi dịch vụ LLM.',
     });
   }
-
-  const citeLabel =
-    citations.length > 0
-      ? [...new Set(citations.map((c) => c.legal_code).filter(Boolean))].join(', ')
-      : legalBasis || '';
-
-  return res.status(200).json({
-    grounded: true,
-    reply: lines.join('\n'),
-    citation: citeLabel,
-    citations,
-    chunksSearched: chunks.length,
-  });
 }

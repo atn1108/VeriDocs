@@ -112,7 +112,7 @@ export default function App() {
     setQuestion('');
     setSending(true);
     try {
-      const { reply, citation } = await askSmartBot(text, contextResult);
+      const { reply, citation } = await askSmartBot(text, contextResult, messages);
       setMessages((prev) => [
         ...prev,
         {

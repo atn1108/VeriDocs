@@ -461,7 +461,8 @@ export async function runVerification(
 
 export async function askSmartBot(
   question: string,
-  result: VerificationResult
+  result: VerificationResult,
+  history: ChatMessage[] = []
 ): Promise<{ reply: string; citation: string }> {
   if (API_BASE && !result.sessionId.startsWith('demo-')) {
     const resp = await fetch(`${API_BASE}/api/v1/sessions/${result.sessionId}/chat`, {
@@ -471,77 +472,40 @@ export async function askSmartBot(
     });
     if (resp.ok) {
       const data = await resp.json();
-      const firstCite = data.citations?.[0]?.legal_code || result.legalBasis;
+      const firstCite = data.citations?.[0]?.legal_code || '';
       return { reply: data.reply, citation: firstCite };
     }
   }
 
-  // Try live Vercel Serverless RAG endpoint (/api/chat) backed by legal_docs/kb_chunks.jsonl
-  try {
-    const ragResp = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        question,
-        procedureTitle: result.procedureTitle,
-        receivingAgency: result.receivingAgency,
-        legalBasis: result.legalBasis,
-        issues: result.checks.filter((c) => c.tone === 'error' || c.tone === 'warning'),
-      }),
-    });
-    if (ragResp.ok) {
-      const ragData = await ragResp.json();
-      if (ragData?.reply) {
-        const cite = typeof ragData.citation === 'string' ? ragData.citation : '';
-        if (supabase && !result.sessionId.startsWith('demo-')) {
-          await supabase.from('chat_messages').insert([
-            { session_id: result.sessionId, role: 'user', content: question },
-            { session_id: result.sessionId, role: 'assistant', content: ragData.reply, citations: ragData.citations || [] },
-          ]);
-        }
-        return { reply: ragData.reply, citation: cite };
-      }
-    }
-  } catch {
-    // Fallback to local summary if serverless endpoint unavailable
+  // Live multi-turn LLM + RAG endpoint (/api/chat)
+  const ragResp = await fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question,
+      history: history.slice(-10).map((m) => ({ role: m.role, content: m.content })),
+      procedureTitle: result.procedureTitle,
+      receivingAgency: result.receivingAgency,
+      legalBasis: result.legalBasis,
+      issues: result.checks.filter((c) => c.tone === 'error' || c.tone === 'warning'),
+    }),
+  });
+  const ragData = await ragResp.json().catch(() => ({}));
+  if (!ragResp.ok) {
+    return {
+      reply: ragData?.error || `Không kết nối được dịch vụ chatbot (HTTP ${ragResp.status}).`,
+      citation: '',
+    };
   }
 
-  const q = question.toLowerCase();
-  let reply = '';
-  let citation = result.legalBasis;
-
-  if (q.includes('ở đâu') || q.includes('nộp') || q.includes('địa chỉ') || q.includes('quầy')) {
-    reply = `Với thủ tục "${result.procedureTitle}", bác/anh chị nộp tại: ${result.receivingAgency}. Hoặc có thể kiểm tra nộp trực tuyến qua Cổng Dịch vụ công quốc gia (dichvucong.gov.vn).`;
-    citation = 'Nghị định 118/2025/NĐ-CP • Bộ phận Một cửa';
-  } else if (q.includes('ủy quyền') || q.includes('uỷ quyền')) {
-    reply =
-      'Nếu bác/anh chị tự đi nộp trực tiếp thì không cần giấy ủy quyền. Trường hợp nhờ người thân nộp thay, cần kiểm tra loại thủ tục có cho phép ủy quyền và chuẩn bị văn bản ủy quyền hợp lệ.';
-    citation = 'Kho dữ liệu thủ tục hành chính • Bộ phận Một cửa';
-  } else if (q.includes('bao lâu') || q.includes('ngày') || q.includes('thời hạn') || q.includes('lâu')) {
-    reply =
-      'Thời hạn giải quyết tùy từng thủ tục cụ thể (các thủ tục chứng thực bản sao/chữ ký thường giải quyết ngay trong ngày làm việc; hộ tịch/cư trú từ 1–3 ngày làm việc hoặc theo quy định khi cần xác minh).';
-    citation = 'Kho dữ liệu thủ tục hành chính';
-  } else if (q.includes('vneid') || q.includes('online') || q.includes('trực tuyến') || q.includes('căn cước')) {
-    reply =
-      'Hiện nay nhiều thủ tục hành chính phổ biến (đặc biệt là cư trú, CT07, đăng ký khai sinh liên thông) có thể nộp trực tuyến qua Cổng Dịch vụ công quốc gia và sử dụng thông tin định danh trên VNeID để giảm giấy tờ phải nộp lại.';
-    citation = 'Luật Căn cước 26/2023/QH15 • Nghị định 69/2024/NĐ-CP';
-  } else if (q.includes('xóa') || q.includes('bảo mật') || q.includes('dữ liệu')) {
-    reply =
-      'Bác/anh chị có thể bấm nút "Xóa toàn bộ phiên & ảnh gốc" ở góc trên bên phải bất kỳ lúc nào. Dữ liệu chỉ dùng cho phiên kiểm tra sơ bộ này theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15.';
-    citation = 'Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15';
-  } else {
-    reply = `Dựa trên hồ sơ "${result.procedureTitle}" hiện tại: ${result.subtitle}. Chưa có thêm căn cứ chi tiết ngoài kho dữ liệu cho câu hỏi này — bác/anh chị có thể mang giấy tờ hỏi trực tiếp cán bộ tại ${result.receivingAgency}.`;
-    citation = 'Kho dữ liệu thủ tục hành chính';
-  }
-
+  const cite = typeof ragData.citation === 'string' ? ragData.citation : '';
   if (supabase && !result.sessionId.startsWith('demo-')) {
     await supabase.from('chat_messages').insert([
       { session_id: result.sessionId, role: 'user', content: question },
-      { session_id: result.sessionId, role: 'assistant', content: reply, citations: [{ source: citation }] },
+      { session_id: result.sessionId, role: 'assistant', content: ragData.reply, citations: ragData.citations || [] },
     ]);
   }
-
-  return { reply, citation };
+  return { reply: ragData.reply, citation: cite };
 }
 
 export async function deleteSessionRecord(sessionId: string): Promise<void> {
