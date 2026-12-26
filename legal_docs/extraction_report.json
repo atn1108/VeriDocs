@@ -1,0 +1,139 @@
+{
+  "generated_at": "2026-12-26T15:35:15+07:00",
+  "total_docs": 13,
+  "text_ok": 2,
+  "scanned_or_empty": 11,
+  "total_chunks": 155,
+  "items": [
+    {
+      "slug": "nd_118_2025_co_che_mot_cua",
+      "code": "118/2025/NĐ-CP",
+      "pages": 39,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_118_2025_co_che_mot_cua.txt"
+    },
+    {
+      "slug": "nd_367_2025_sua_doi_118",
+      "code": "367/2025/NĐ-CP",
+      "pages": 6,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_367_2025_sua_doi_118.txt"
+    },
+    {
+      "slug": "nd_309_2026_sua_doi_118",
+      "code": "309/2026/NĐ-CP",
+      "pages": 7,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_309_2026_sua_doi_118.txt"
+    },
+    {
+      "slug": "nd_45_2020_tthc_dien_tu",
+      "code": "45/2020/NĐ-CP",
+      "pages": 24,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_45_2020_tthc_dien_tu.txt"
+    },
+    {
+      "slug": "luat_91_2025_bao_ve_dlcn",
+      "code": "91/2025/QH15",
+      "pages": 23,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/luat_91_2025_bao_ve_dlcn.txt"
+    },
+    {
+      "slug": "nd_13_2023_bao_ve_dlcn",
+      "code": "13/2023/NĐ-CP",
+      "pages": 39,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_13_2023_bao_ve_dlcn.txt"
+    },
+    {
+      "slug": "luat_20_2023_giao_dich_dien_tu",
+      "code": "20/2023/QH15",
+      "pages": 30,
+      "chars": 58772,
+      "chunks": 76,
+      "method": "pypdf",
+      "status": "ok",
+      "text_file": "legal_docs/texts/luat_20_2023_giao_dich_dien_tu.txt"
+    },
+    {
+      "slug": "luat_26_2023_can_cuoc",
+      "code": "26/2023/QH15",
+      "pages": 30,
+      "chars": 61918,
+      "chunks": 79,
+      "method": "pypdf",
+      "status": "ok",
+      "text_file": "legal_docs/texts/luat_26_2023_can_cuoc.txt"
+    },
+    {
+      "slug": "nd_69_2024_dinh_danh_dien_tu",
+      "code": "69/2024/NĐ-CP",
+      "pages": 37,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_69_2024_dinh_danh_dien_tu.txt"
+    },
+    {
+      "slug": "nd_23_2015_chung_thuc",
+      "code": "23/2015/NĐ-CP",
+      "pages": 34,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_23_2015_chung_thuc.txt"
+    },
+    {
+      "slug": "luat_60_2014_ho_tich",
+      "code": "60/2014/QH13",
+      "pages": 29,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/luat_60_2014_ho_tich.txt"
+    },
+    {
+      "slug": "luat_68_2020_cu_tru",
+      "code": "68/2020/QH14",
+      "pages": 23,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/luat_68_2020_cu_tru.txt"
+    },
+    {
+      "slug": "nd_123_2015_huong_dan_ho_tich",
+      "code": "123/2015/NĐ-CP",
+      "pages": 25,
+      "chars": 0,
+      "chunks": 0,
+      "method": "pypdf",
+      "status": "scanned_or_empty",
+      "text_file": "legal_docs/texts/nd_123_2015_huong_dan_ho_tich.txt"
+    }
+  ]
+}

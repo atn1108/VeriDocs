@@ -1,0 +1,327 @@
+{
+  "version": "1.0.0",
+  "last_updated_at": "2026-12-26",
+  "note": "Bộ quy tắc sơ bộ cho 8 thủ tục hành chính dân sinh thường ngày. Chỉ phục vụ kiểm tra sơ bộ; quyết định tiếp nhận thuộc cơ quan nhà nước có thẩm quyền.",
+  "procedures": [
+    {
+      "procedure_code": "TTHC-01",
+      "procedure_name": "Chứng thực bản sao từ bản chính",
+      "category": "Chứng thực thường ngày",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Nghị định 23/2015/NĐ-CP; Nghị định 118/2025/NĐ-CP (sửa đổi bởi NĐ 367/2025 & NĐ 309/2026)",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã / Trung tâm Phục vụ hành chính công cấp xã / Phòng Tư pháp / Tổ chức hành nghề công chứng",
+        "non_territorial": true,
+        "notes": "Không phụ thuộc nơi cư trú của người yêu cầu. Cần mang bản chính còn nguyên vẹn, không tẩy xóa."
+      },
+      "required_documents": [
+        { "doc_type": "ban_chinh_sao_y", "label": "Bản chính giấy tờ, văn bản dùng làm cơ sở chứng thực", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước (để xuất trình khi cần đối chiếu/ghi sổ)", "mandatory": false, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "ban_chinh_sao_y", "field": "document_title", "required": true, "min_confidence": 0.70, "label": "Tên giấy tờ" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Không chứng thực bản sao đối với bản chính bị tẩy xóa, sửa chữa, hư hỏng nặng không đọc rõ nội dung, đóng dấu mật hoặc ghi rõ không được sao chụp (Điều 22 NĐ 23/2015/NĐ-CP).",
+        "Nếu cần chứng thực bản sao điện tử từ bản chính, có thể yêu cầu tại UBND cấp xã hoặc qua Cổng DVCQG."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-02",
+      "procedure_name": "Đăng ký khai sinh",
+      "category": "Hộ tịch",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Hộ tịch 60/2014/QH13; Nghị định 123/2015/NĐ-CP; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã / Trung tâm Phục vụ hành chính công cấp xã nơi cư trú của người cha hoặc người mẹ",
+        "non_territorial": false,
+        "notes": "Có thể nộp trực tuyến qua Cổng DVCQG (dịch vụ công liên thông khai sinh – thường trú – bảo hiểm y tế cho trẻ dưới 6 tuổi)."
+      },
+      "required_documents": [
+        { "doc_type": "to_khai_khai_sinh", "label": "Tờ khai đăng ký khai sinh", "mandatory": true, "accept_copy": false },
+        { "doc_type": "giay_chung_sinh", "label": "Giấy chứng sinh (bản chính)", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người đi đăng ký", "mandatory": true, "accept_copy": true },
+        { "doc_type": "giay_chung_nhan_ket_hon", "label": "Giấy chứng nhận kết hôn (nếu cha mẹ đã đăng ký kết hôn)", "mandatory": false, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "giay_chung_sinh", "field": "child_dob", "required": true, "format": "DD/MM/YYYY", "min_confidence": 0.80, "label": "Ngày sinh của trẻ" },
+        { "doc_type": "to_khai_khai_sinh", "field": "child_full_name", "required": true, "min_confidence": 0.75, "label": "Họ tên dự kiến của trẻ" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "BIRTH_PARENT_NAME_MATCH",
+          "left": { "doc_type": "to_khai_khai_sinh", "field": "applicant_full_name" },
+          "right": { "doc_type": "cccd", "field": "full_name" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Họ tên người đi đăng ký trên Tờ khai không khớp với CCCD/Thẻ căn cước."
+        },
+        {
+          "rule_id": "BIRTH_CHILD_DOB_MATCH",
+          "left": { "doc_type": "to_khai_khai_sinh", "field": "child_dob" },
+          "right": { "doc_type": "giay_chung_sinh", "field": "child_dob" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Ngày sinh của trẻ trên Tờ khai không khớp với Giấy chứng sinh."
+        }
+      ],
+      "manual_verification_notes": [
+        "Trường hợp không có Giấy chứng sinh cần văn bản xác nhận của người làm chứng hoặc giấy cam đoan về việc sinh — cần hỏi trực tiếp cán bộ hộ tịch.",
+        "Trường hợp có yếu tố nước ngoài thẩm quyền thuộc cấp có thẩm quyền khác theo Luật Hộ tịch."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-03",
+      "procedure_name": "Đăng ký kết hôn",
+      "category": "Hộ tịch",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Hộ tịch 60/2014/QH13; Nghị định 123/2015/NĐ-CP; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã / Trung tâm Phục vụ hành chính công cấp xã nơi cư trú của một trong hai bên nam, nữ",
+        "non_territorial": false,
+        "notes": "Khi nhận kết quả đăng ký kết hôn, hai bên nam, nữ cần có mặt trực tiếp để ký vào Sổ hộ tịch và Giấy chứng nhận kết hôn."
+      },
+      "required_documents": [
+        { "doc_type": "to_khai_ket_hon", "label": "Tờ khai đăng ký kết hôn", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước của hai bên nam, nữ", "mandatory": true, "accept_copy": true },
+        { "doc_type": "giay_xac_nhan_hon_nhan", "label": "Giấy xác nhận tình trạng hôn nhân (nếu không thuộc trường hợp được tra cứu điện tử)", "mandatory": false, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "to_khai_ket_hon", "field": "wife_full_name", "required": true, "min_confidence": 0.75, "label": "Họ tên bên nữ" },
+        { "doc_type": "to_khai_ket_hon", "field": "husband_full_name", "required": true, "min_confidence": 0.75, "label": "Họ tên bên nam" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "MARRIAGE_ID_MATCH",
+          "left": { "doc_type": "to_khai_ket_hon", "field": "wife_id_number" },
+          "right": { "doc_type": "cccd", "field": "id_number" },
+          "comparator": "normalized_exact_match",
+          "severity": "WARNING",
+          "message": "Kiểm tra lại số định danh của hai bên trên Tờ khai so với CCCD đã tải lên."
+        }
+      ],
+      "manual_verification_notes": [
+        "Nếu một trong hai bên đã từng ly hôn, cần kiểm tra bản án/quyết định ly hôn đã có hiệu lực pháp luật.",
+        "Trường hợp kết hôn có yếu tố nước ngoài cần liên hệ đúng cơ quan có thẩm quyền để được hướng dẫn bổ sung."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-04",
+      "procedure_name": "Đăng ký thường trú / tạm trú",
+      "category": "Cư trú",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Cư trú 68/2020/QH14; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Công an cấp xã nơi cư trú dự kiến (hoặc nộp trực tuyến qua Cổng DVCQG / VNeID)",
+        "non_territorial": false,
+        "notes": "Nếu người nộp không phải chủ hộ/chủ sở hữu chỗ ở, cần có ý kiến đồng ý của chủ hộ/chủ sở hữu trên tờ khai CT01 hoặc xác nhận trên VNeID."
+      },
+      "required_documents": [
+        { "doc_type": "to_khai_ct01", "label": "Tờ khai thay đổi thông tin cư trú (mẫu CT01)", "mandatory": true, "accept_copy": false },
+        { "doc_type": "giay_to_cho_o_hop_phap", "label": "Giấy tờ chứng minh chỗ ở hợp pháp (Sổ đỏ / Hợp đồng thuê nhà / Văn bản cho ở nhờ)", "mandatory": true, "accept_copy": true },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người đăng ký", "mandatory": true, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "to_khai_ct01", "field": "requested_address", "required": true, "min_confidence": 0.75, "label": "Địa chỉ đăng ký thường trú/tạm trú" },
+        { "doc_type": "giay_to_cho_o_hop_phap", "field": "property_address", "required": true, "min_confidence": 0.75, "label": "Địa chỉ trên giấy tờ chỗ ở hợp pháp" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "RESIDENCE_NAME_MATCH",
+          "left": { "doc_type": "to_khai_ct01", "field": "full_name" },
+          "right": { "doc_type": "cccd", "field": "full_name" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Họ tên trên Tờ khai CT01 không khớp với CCCD/Thẻ căn cước."
+        },
+        {
+          "rule_id": "RESIDENCE_ID_MATCH",
+          "left": { "doc_type": "to_khai_ct01", "field": "id_number" },
+          "right": { "doc_type": "cccd", "field": "id_number" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Số định danh cá nhân trên Tờ khai CT01 không khớp với CCCD/Thẻ căn cước."
+        },
+        {
+          "rule_id": "RESIDENCE_ADDRESS_MATCH",
+          "left": { "doc_type": "to_khai_ct01", "field": "requested_address" },
+          "right": { "doc_type": "giay_to_cho_o_hop_phap", "field": "property_address" },
+          "comparator": "normalized_contains_or_exact",
+          "severity": "WARNING",
+          "message": "Địa chỉ đăng ký trên CT01 khác hoặc chưa khớp rõ với địa chỉ trên giấy tờ chỗ ở hợp pháp."
+        }
+      ],
+      "manual_verification_notes": [
+        "Với hợp đồng thuê nhà hết hạn hoặc không ghi rõ địa chỉ hành chính hiện hành, cần hỏi Công an cấp xã trước khi nộp.",
+        "Trường hợp đăng ký nhập hộ/đăng ký thường trú vào chỗ ở hợp pháp do thuê/mượn/ở nhờ cần kiểm tra thêm điều kiện diện tích tối thiểu theo quy định địa phương."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-05",
+      "procedure_name": "Xác nhận thông tin về cư trú (mẫu CT07)",
+      "category": "Cư trú",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Cư trú 68/2020/QH14; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Công an cấp xã nơi bất kỳ (hoặc trực tuyến qua Cổng DVCQG / VNeID)",
+        "non_territorial": true,
+        "notes": "Người dân có thể dùng thông tin cư trú trên VNeID nếu đơn vị tiếp nhận chấp nhận; nếu cần bản giấy CT07 thì nộp tờ khai CT01."
+      },
+      "required_documents": [
+        { "doc_type": "to_khai_ct01", "label": "Tờ khai thay đổi thông tin cư trú (mẫu CT01, chọn đề nghị xác nhận thông tin cư trú)", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người yêu cầu", "mandatory": true, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "to_khai_ct01", "field": "request_content", "required": true, "min_confidence": 0.70, "label": "Nội dung đề nghị xác nhận" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "CT07_NAME_MATCH",
+          "left": { "doc_type": "to_khai_ct01", "field": "full_name" },
+          "right": { "doc_type": "cccd", "field": "full_name" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Họ tên trên Tờ khai CT01 không khớp với CCCD/Thẻ căn cước."
+        }
+      ],
+      "manual_verification_notes": [
+        "Thời hạn sử dụng giấy CT07 cần kiểm tra theo quy định hiện hành khi nộp cho bên thứ ba (ngân hàng, trường học, công chứng)."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-06",
+      "procedure_name": "Cấp đổi / cấp lại Thẻ căn cước",
+      "category": "Căn cước & Định danh",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": true,
+      "source": {
+        "legal_basis": "Luật Căn cước 26/2023/QH15; Nghị định 69/2024/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "Cơ quan quản lý căn cước Công an cấp tỉnh / cấp xã được phân cấp (hoặc đặt lịch trên Cổng DVCQG / VNeID)",
+        "non_territorial": true,
+        "notes": "Người dân cần đến trực tiếp để thu nhận vân tay, ảnh khuôn mặt và mống mắt khi làm thẻ mới."
+      },
+      "required_documents": [
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước cũ (nếu đổi thẻ hoặc hết hạn; không cần nếu mất thẻ)", "mandatory": false, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": false, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" }
+      ],
+      "consistency_rules": [],
+      "manual_verification_notes": [
+        "Nếu thông tin hộ tịch/cư trú thay đổi chưa đồng bộ với Cơ sở dữ liệu quốc gia về dân cư, cần chuẩn bị giấy tờ chứng minh thay đổi (như Giấy khai sinh, quyết định đổi tên, CT07).",
+        "Thủ tục này có thể bật VNPT eKYC ở bước tùy chọn khi có sự đồng ý của người dùng."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-07",
+      "procedure_name": "Chứng thực chữ ký trên giấy tờ cá nhân",
+      "category": "Chứng thực thường ngày",
+      "frequency": "Rất cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Nghị định 23/2015/NĐ-CP; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã / Trung tâm Phục vụ hành chính công cấp xã / Phòng Tư pháp / Tổ chức hành nghề công chứng",
+        "non_territorial": true,
+        "notes": "Không ký trước ở nhà — người yêu cầu phải trực tiếp ký trước mặt người thực hiện chứng thực."
+      },
+      "required_documents": [
+        { "doc_type": "giay_to_chung_thuc_chu_ky", "label": "Bản dự thảo giấy tờ, văn bản cần chứng thực chữ ký (Sơ yếu lý lịch, đơn cam kết...)", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước bản chính còn hiệu lực", "mandatory": true, "accept_copy": false }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "giay_to_chung_thuc_chu_ky", "field": "full_name", "required": true, "min_confidence": 0.75, "label": "Họ tên người ký" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "SIGN_NAME_MATCH",
+          "left": { "doc_type": "giay_to_chung_thuc_chu_ky", "field": "full_name" },
+          "right": { "doc_type": "cccd", "field": "full_name" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Họ tên trên giấy tờ cần chứng thực chữ ký không khớp với CCCD/Thẻ căn cước."
+        }
+      ],
+      "manual_verification_notes": [
+        "Không chứng thực chữ ký cho nội dung trái pháp luật, đạo đức xã hội, hoặc hợp đồng/giao dịch phải công chứng/chứng thực theo quy định riêng."
+      ]
+    },
+    {
+      "procedure_code": "TTHC-08",
+      "procedure_name": "Cấp Giấy xác nhận tình trạng hôn nhân (giấy độc thân)",
+      "category": "Hộ tịch",
+      "frequency": "Cao",
+      "is_mvp_supported": true,
+      "requires_ekyc": false,
+      "source": {
+        "legal_basis": "Luật Hộ tịch 60/2014/QH13; Nghị định 123/2015/NĐ-CP; Nghị định 118/2025/NĐ-CP",
+        "source_url": "https://dichvucong.gov.vn"
+      },
+      "receiving_agency": {
+        "name": "UBND cấp xã nơi công dân thường trú (hoặc tạm trú nếu chưa có nơi thường trú)",
+        "non_territorial": false,
+        "notes": "Thường dùng khi mua bán nhà đất, vay ngân hàng, đăng ký kết hôn. Cần ghi rõ mục đích sử dụng."
+      },
+      "required_documents": [
+        { "doc_type": "to_khai_xac_nhan_hon_nhan", "label": "Tờ khai cấp Giấy xác nhận tình trạng hôn nhân", "mandatory": true, "accept_copy": false },
+        { "doc_type": "cccd", "label": "CCCD/Thẻ căn cước người yêu cầu", "mandatory": true, "accept_copy": true }
+      ],
+      "field_rules": [
+        { "doc_type": "cccd", "field": "id_number", "required": true, "pattern": "^\\d{12}$", "min_confidence": 0.85, "label": "Số định danh cá nhân (12 số)" },
+        { "doc_type": "to_khai_xac_nhan_hon_nhan", "field": "purpose", "required": true, "min_confidence": 0.70, "label": "Mục đích sử dụng" }
+      ],
+      "consistency_rules": [
+        {
+          "rule_id": "MARITAL_NAME_MATCH",
+          "left": { "doc_type": "to_khai_xac_nhan_hon_nhan", "field": "full_name" },
+          "right": { "doc_type": "cccd", "field": "full_name" },
+          "comparator": "normalized_exact_match",
+          "severity": "ERROR",
+          "message": "Họ tên trên Tờ khai không khớp với CCCD/Thẻ căn cước."
+        }
+      ],
+      "manual_verification_notes": [
+        "Nếu đã từng kết hôn rồi ly hôn hoặc vợ/chồng đã mất, cần chuẩn bị thêm bản án/quyết định ly hôn hoặc Giấy chứng tử/Trích lục khai tử.",
+        "Nếu đã từng cư trú ở nhiều địa phương khác nhau, cán bộ hộ tịch sẽ kiểm tra hoặc yêu cầu xác minh quá trình hôn nhân."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "generated_at": "2026-12-26T15:32:39+07:00",
+  "tvpl_probe": {
+    "accessible": true,
+    "status": 200,
+    "length": 258773
+  },
+  "total": 13,
+  "downloaded_with_pdf": 13,
+  "metadata_only": 0,
+  "documents": [
+    {
+      "slug": "nd_118_2025_co_che_mot_cua",
+      "code": "118/2025/NĐ-CP",
+      "topic": "Cơ chế một cửa, một cửa liên thông giải quyết TTHC",
+      "role_in_veridocs": "Khung vận hành Trung tâm Phục vụ HCC, Bộ phận Một cửa, Cổng DVCQG (hiệu lực 01/07/2025)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=118/2025/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_118_2025_co_che_mot_cua.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "118/2025/NĐ-CP 09/06/2025",
+        "ngay_ban_hanh": "09/06/2025",
+        "trich_yeu": "Về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia 09/06/2025 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/6/118nd.signed.pdf"
+      ],
+      "tvpl_url": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-dinh-118-2025-ND-CP-thuc-hien-thu-tuc-hanh-chinh-co-che-mot-cua-mot-cua-lien-thong-660295.aspx"
+    },
+    {
+      "slug": "nd_367_2025_sua_doi_118",
+      "code": "367/2025/NĐ-CP",
+      "topic": "Sửa đổi, bổ sung Nghị định 118/2025/NĐ-CP",
+      "role_in_veridocs": "Cập nhật quy định cơ chế một cửa, một cửa liên thông cuối 2025",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=367/2025/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_367_2025_sua_doi_118.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "367/2025/NĐ-CP 31/12/2025",
+        "ngay_ban_hanh": "31/12/2025",
+        "trich_yeu": "Nghị định sửa đổi, bổ sung một số điều của Nghị định số 118/2025/NĐ-CP ngày 09 tháng 6 năm 2025 của Chính phủ về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia 31/12/2025 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/367-ndcp.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_309_2026_sua_doi_118",
+      "code": "309/2026/NĐ-CP",
+      "topic": "Sửa đổi, bổ sung Nghị định 118/2025/NĐ-CP",
+      "role_in_veridocs": "Cập nhật quy định cơ chế một cửa, một cửa liên thông năm 2026",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=309/2026/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_309_2026_sua_doi_118.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "309/2026/NĐ-CP 05/08/2026",
+        "ngay_ban_hanh": "05/08/2026",
+        "trich_yeu": "Sửa đổi, bổ sung một số điều của Nghị định số 118/2025/NĐ-CP ngày 09 tháng 6 năm 2025 của Chính phủ về thực hiện thủ tục hành chính theo cơ chế một cửa, một cửa liên thông tại Bộ phận Một cửa và Cổng Dịch vụ công quốc gia, được sửa đổi, bổ sung bởi Nghị định số 367/2025/NĐ-СР 05/08/2026 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/8/309_2026_nd-cp_05082026-signed.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_45_2020_tthc_dien_tu",
+      "code": "45/2020/NĐ-CP",
+      "topic": "Thực hiện thủ tục hành chính trên môi trường điện tử",
+      "role_in_veridocs": "Nguyên tắc số hóa, giá trị pháp lý hồ sơ điện tử, không yêu cầu nộp lại dữ liệu đã có",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=45/2020/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_45_2020_tthc_dien_tu.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "45/2020/NĐ-CP 08/04/2020",
+        "ngay_ban_hanh": "08/04/2020",
+        "trich_yeu": "Về thực hiện thủ tục hành chính trên môi trường điện tử 08/04/2020 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/04/45.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_91_2025_bao_ve_dlcn",
+      "code": "91/2025/QH15",
+      "topic": "Luật Bảo vệ dữ liệu cá nhân",
+      "role_in_veridocs": "Bảo vệ dữ liệu cá nhân, consent, dữ liệu nhạy cảm, xử lý bằng AI (hiệu lực 01/01/2026)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=91/2025/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_91_2025_bao_ve_dlcn.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "91/2025/QH15 26/06/2025",
+        "ngay_ban_hanh": "26/06/2025",
+        "trich_yeu": "Luật Bảo vệ dữ liệu cá nhân 26/06/2025 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/7/91qh.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_13_2023_bao_ve_dlcn",
+      "code": "13/2023/NĐ-CP",
+      "topic": "Nghị định Bảo vệ dữ liệu cá nhân (tiền nhiệm/tham chiếu)",
+      "role_in_veridocs": "Khung tiền nhiệm của Luật 91/2025/QH15, đối chiếu các yêu cầu kỹ thuật",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=13/2023/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_13_2023_bao_ve_dlcn.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "13/2023/NĐ-CP 17/04/2023",
+        "ngay_ban_hanh": "17/04/2023",
+        "trich_yeu": "Bảo vệ dữ liệu cá nhân 17/04/2023 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/4/13nd.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_20_2023_giao_dich_dien_tu",
+      "code": "20/2023/QH15",
+      "topic": "Luật Giao dịch điện tử",
+      "role_in_veridocs": "Thông điệp dữ liệu, chữ ký điện tử, dịch vụ tin cậy",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=20/2023/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_20_2023_giao_dich_dien_tu.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "20/2023/QH15 22/06/2023",
+        "ngay_ban_hanh": "22/06/2023",
+        "trich_yeu": "Luật Giao dịch điện tử 22/06/2023 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2023/8/luat20-2023-qh15..pdf"
+      ]
+    },
+    {
+      "slug": "luat_26_2023_can_cuoc",
+      "code": "26/2023/QH15",
+      "topic": "Luật Căn cước",
+      "role_in_veridocs": "Thẻ căn cước, căn cước điện tử, chuẩn hóa trường thông tin định danh",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=26/2023/QH15",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_26_2023_can_cuoc.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "26/2023/QH15 27/11/2023",
+        "ngay_ban_hanh": "27/11/2023",
+        "trich_yeu": "Luật Căn cước 27/11/2023 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/01/luat26.pdf"
+      ]
+    },
+    {
+      "slug": "nd_69_2024_dinh_danh_dien_tu",
+      "code": "69/2024/NĐ-CP",
+      "topic": "Định danh và xác thực điện tử (VNeID)",
+      "role_in_veridocs": "Tài khoản định danh điện tử, tích hợp eKYC/VNeID",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=69/2024/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_69_2024_dinh_danh_dien_tu.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "69/2024/NĐ-CP 25/06/2024",
+        "ngay_ban_hanh": "25/06/2024",
+        "trich_yeu": "Quy định về định danh và xác thực điện tử 25/06/2024 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2024/6/69-cp.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_23_2015_chung_thuc",
+      "code": "23/2015/NĐ-CP",
+      "topic": "Cấp bản sao từ sổ gốc, chứng thực bản sao từ bản chính",
+      "role_in_veridocs": "Rule nghiệp vụ cho thủ tục sao y/chứng thực (TTHC-01)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=23/2015/N%C4%90-CP",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/nd_23_2015_chung_thuc.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "23/2015/NĐ-CP 16/02/2015",
+        "ngay_ban_hanh": "16/02/2015",
+        "trich_yeu": "Về cấp bản sao từ sổ gốc, chứng thực bản sao từ bản chính, chứng thực chữ ký và chứng thực hợp đồng, giao dịch 16/02/2015 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2015/03/23-nd-.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_60_2014_ho_tich",
+      "code": "60/2014/QH13",
+      "topic": "Luật Hộ tịch",
+      "role_in_veridocs": "Rule nghiệp vụ đăng ký khai sinh, kết hôn, trích lục (TTHC-02, TTHC-03)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=60/2014/QH13",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_60_2014_ho_tich.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "60/2014/QH13 20/11/2014",
+        "ngay_ban_hanh": "20/11/2014",
+        "trich_yeu": "LUẬT HỘ TỊCH 20/11/2014 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2014/12/60.signed.pdf"
+      ]
+    },
+    {
+      "slug": "luat_68_2020_cu_tru",
+      "code": "68/2020/QH14",
+      "topic": "Luật Cư trú",
+      "role_in_veridocs": "Rule nghiệp vụ thường trú, tạm trú, xác nhận cư trú (TTHC-04, TTHC-05)",
+      "tvpl_search_url": "https://thuvienphapluat.vn/page/tim-van-ban.aspx?keyword=68/2020/QH14",
+      "source_used": "vanban.chinhphu.vn",
+      "status": "downloaded",
+      "pdf_files": [
+        "legal_docs/pdfs/luat_68_2020_cu_tru.pdf"
+      ],
+      "text_file": null,
+      "metadata": {
+        "so_ky_hieu": "68/2020/QH14 13/11/2020",
+        "ngay_ban_hanh": "13/11/2020",
+        "trich_yeu": "Luật Cư trú 13/11/2020 Tài liệu đính kèm"
+      },
+      "detail_url": null,
+      "pdf_urls": [
+        "https://datafiles.chinhphu.vn/cpp/files/vbpq/2021/02/68.signed.pdf"
+      ]
+    },
+    {
+      "slug": "nd_123_2015_huong_dan_ho_tich",
+      "code": "123/2015/NĐ-CP",
+      "topic": "Quy định chi tiết và biện pháp thi hành Luật Hộ tịch",
+      "role_in_veridocs": "Rule nghiệp vụ chi tiết cho TTHC-02 (khai sinh) và TTHC-03 (kết hôn)",
+      "source_used": "vanban.chinhphu.vn",
+      "metadata": {
+        "so_ky_hieu": "123/2015/NĐ-CP 15/11/2015",
+        "ngay_ban_hanh": "15/11/2015",
+        "trich_yeu": "Quy định chi tiết một số điều và biện pháp thi hành Luật Hộ tịch"
+      },
+      "pdf_files": [
+        "legal_docs/pdfs/nd_123_2015_huong_dan_ho_tich.pdf"
+      ],
+      "status": "downloaded"
+    }
+  ]
+}

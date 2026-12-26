@@ -1,0 +1,98 @@
+{
+  "version": "1.0.0",
+  "last_updated_at": "2026-12-26",
+  "description": "Danh mục giấy tờ hành chính dân sinh thường gặp và từ khóa nhận diện cho VeriDocs Classification & Extraction.",
+  "document_types": [
+    {
+      "doc_type": "cccd",
+      "label": "CCCD / Thẻ căn cước",
+      "smartreader_template_candidate": true,
+      "keywords": ["căn cước công dân", "thẻ căn cước", "căn cước", "số định danh cá nhân", "cục trưởng cục cảnh sát quản lý hành chính"],
+      "key_fields": ["id_number", "full_name", "dob", "gender", "nationality", "place_of_residence", "expiry_date", "issue_date"]
+    },
+    {
+      "doc_type": "giay_khai_sinh",
+      "label": "Giấy khai sinh / Trích lục khai sinh",
+      "smartreader_template_candidate": true,
+      "keywords": ["giấy khai sinh", "trích lục khai sinh", "đăng ký khai sinh", "họ, chữ đệm, tên", "ngày, tháng, năm sinh"],
+      "key_fields": ["full_name", "dob", "gender", "ethnicity", "birth_place", "parent_father_name", "parent_mother_name", "issue_date", "issuing_authority"]
+    },
+    {
+      "doc_type": "giay_chung_sinh",
+      "label": "Giấy chứng sinh",
+      "smartreader_template_candidate": false,
+      "keywords": ["giấy chứng sinh", "bệnh viện", "trạm y tế", "sinh con", "mã số giấy chứng sinh"],
+      "key_fields": ["mother_full_name", "mother_id_number", "child_dob", "child_gender", "birth_facility", "issue_date"]
+    },
+    {
+      "doc_type": "to_khai_khai_sinh",
+      "label": "Tờ khai đăng ký khai sinh",
+      "smartreader_template_candidate": false,
+      "keywords": ["tờ khai đăng ký khai sinh", "người đi đăng ký", "quan hệ với người được khai sinh"],
+      "key_fields": ["applicant_full_name", "applicant_id_number", "child_full_name", "child_dob", "parent_father_name", "parent_mother_name"]
+    },
+    {
+      "doc_type": "giay_chung_nhan_ket_hon",
+      "label": "Giấy chứng nhận kết hôn",
+      "smartreader_template_candidate": true,
+      "keywords": ["giấy chứng nhận kết hôn", "họ, chữ đệm, tên vợ", "họ, chữ đệm, tên chồng", "nơi đăng ký kết hôn"],
+      "key_fields": ["wife_full_name", "wife_dob", "wife_id_number", "husband_full_name", "husband_dob", "husband_id_number", "registration_date"]
+    },
+    {
+      "doc_type": "to_khai_ket_hon",
+      "label": "Tờ khai đăng ký kết hôn",
+      "smartreader_template_candidate": false,
+      "keywords": ["tờ khai đăng ký kết hôn", "bên nữ", "bên nam", "lần kết hôn"],
+      "key_fields": ["wife_full_name", "wife_dob", "wife_id_number", "husband_full_name", "husband_dob", "husband_id_number"]
+    },
+    {
+      "doc_type": "giay_xac_nhan_hon_nhan",
+      "label": "Giấy xác nhận tình trạng hôn nhân (giấy độc thân)",
+      "smartreader_template_candidate": false,
+      "keywords": ["giấy xác nhận tình trạng hôn nhân", "chưa đăng ký kết hôn", "mục đích sử dụng", "đã ly hôn"],
+      "key_fields": ["full_name", "dob", "id_number", "residence_address", "marital_status", "purpose", "issue_date"]
+    },
+    {
+      "doc_type": "to_khai_xac_nhan_hon_nhan",
+      "label": "Tờ khai cấp Giấy xác nhận tình trạng hôn nhân",
+      "smartreader_template_candidate": false,
+      "keywords": ["tờ khai cấp giấy xác nhận tình trạng hôn nhân", "tình trạng hôn nhân hiện tại", "mục đích sử dụng"],
+      "key_fields": ["full_name", "dob", "id_number", "residence_address", "purpose"]
+    },
+    {
+      "doc_type": "to_khai_ct01",
+      "label": "Tờ khai thay đổi thông tin cư trú (mẫu CT01)",
+      "smartreader_template_candidate": false,
+      "keywords": ["mẫu ct01", "tờ khai thay đổi thông tin cư trú", "nội dung đề nghị", "đăng ký thường trú", "đăng ký tạm trú"],
+      "key_fields": ["full_name", "dob", "id_number", "current_address", "requested_address", "request_content", "householder_name"]
+    },
+    {
+      "doc_type": "giay_xac_nhan_cu_tru_ct07",
+      "label": "Xác nhận thông tin về cư trú (mẫu CT07)",
+      "smartreader_template_candidate": false,
+      "keywords": ["mẫu ct07", "xác nhận thông tin về cư trú", "nơi thường trú", "nơi tạm trú", "nơi ở hiện tại"],
+      "key_fields": ["full_name", "dob", "id_number", "permanent_address", "temporary_address", "issue_date"]
+    },
+    {
+      "doc_type": "giay_to_cho_o_hop_phap",
+      "label": "Giấy tờ chứng minh chỗ ở hợp pháp (Sổ đỏ/Hợp đồng thuê/mượn nhà)",
+      "smartreader_template_candidate": false,
+      "keywords": ["giấy chứng nhận quyền sử dụng đất", "hợp đồng thuê nhà", "hợp đồng cho thuê", "hợp đồng mua bán nhà", "cho ở nhờ", "bên cho thuê", "bên thuê"],
+      "key_fields": ["owner_full_name", "property_address", "contract_start_date", "contract_end_date", "tenant_full_name"]
+    },
+    {
+      "doc_type": "ban_chinh_sao_y",
+      "label": "Bản chính giấy tờ cần chứng thực bản sao",
+      "smartreader_template_candidate": false,
+      "keywords": ["bằng tốt nghiệp", "học bạ", "giấy phép lái xe", "sổ bảo hiểm", "chứng chỉ", "quyết định", "bản chính"],
+      "key_fields": ["document_title", "full_name", "issue_date", "issuing_authority"]
+    },
+    {
+      "doc_type": "giay_to_chung_thuc_chu_ky",
+      "label": "Giấy tờ cần chứng thực chữ ký (Sơ yếu lý lịch / Đơn cam kết / Ủy quyền đơn giản)",
+      "smartreader_template_candidate": false,
+      "keywords": ["sơ yếu lý lịch", "đơn xin", "cam kết", "chữ ký", "người cam đoan", "tôi xin cam đoan"],
+      "key_fields": ["full_name", "dob", "id_number", "document_title", "signature_present"]
+    }
+  ]
+}

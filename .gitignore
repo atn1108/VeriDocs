@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+.pytest_cache/
+.venv/
+venv/
+
+# Runtime & PII uploads (never commit citizen documents!)
+runtime_storage/
+.env
+.env.local
+web/.env
+web/.env.local
+
+# Node / Build
+node_modules/
+web/node_modules/
+web/dist/
+.vercel/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
