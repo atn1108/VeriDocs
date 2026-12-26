@@ -213,6 +213,19 @@ export default async function handler(req, res) {
       }
     }
 
+    // 1.5. Custom OpenAI-compatible proxy (e.g. ntthanh2603/gemini-web-to-api hosted on Render/Railway/VPS)
+    if (process.env.CUSTOM_LLM_URL) {
+      const base = process.env.CUSTOM_LLM_URL.replace(/\/$/, '');
+      const url = base.endsWith('/chat/completions') ? base : `${base}/v1/chat/completions`;
+      const reply = await callOpenAICompatible({
+        url,
+        apiKey: process.env.CUSTOM_LLM_API_KEY || 'gemini-web-to-api',
+        model: process.env.CUSTOM_LLM_MODEL || 'gemini-2.5-flash',
+        messages: chatMessages,
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'custom-llm', reply, citation: citeLabel, citations });
+    }
+
     // 2. Vercel AI Gateway
     if (process.env.AI_GATEWAY_API_KEY) {
       const reply = await callOpenAICompatible({
