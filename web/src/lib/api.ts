@@ -492,11 +492,11 @@ export async function askSmartBot(
     if (ragResp.ok) {
       const ragData = await ragResp.json();
       if (ragData?.reply) {
-        const cite = ragData.citation || result.legalBasis;
+        const cite = typeof ragData.citation === 'string' ? ragData.citation : '';
         if (supabase && !result.sessionId.startsWith('demo-')) {
           await supabase.from('chat_messages').insert([
             { session_id: result.sessionId, role: 'user', content: question },
-            { session_id: result.sessionId, role: 'assistant', content: ragData.reply, citations: ragData.citations || [{ source: cite }] },
+            { session_id: result.sessionId, role: 'assistant', content: ragData.reply, citations: ragData.citations || [] },
           ]);
         }
         return { reply: ragData.reply, citation: cite };
