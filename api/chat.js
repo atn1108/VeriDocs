@@ -95,14 +95,19 @@ export default async function handler(req, res) {
   const scored = uniqueTokens.length
     ? chunks
         .map((ch) => {
-          const textL = (ch.text || '').toLowerCase();
+          const wordSet = new Set(
+            (ch.text || '')
+              .toLowerCase()
+              .split(/[^a-z0-9àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]+/i)
+              .filter(Boolean)
+          );
           let matchedCount = 0;
           for (const tok of uniqueTokens) {
-            if (textL.includes(tok)) matchedCount += 1;
+            if (wordSet.has(tok)) matchedCount += 1;
           }
           return { score: matchedCount, ratio: matchedCount / uniqueTokens.length, ch };
         })
-        .filter((x) => x.score >= 2 && x.ratio >= 0.34)
+        .filter((x) => (uniqueTokens.length >= 2 ? x.score >= 2 && x.ratio >= 0.5 : x.score >= 1) && (asksCurrentDossier || x.score >= 3))
         .sort((a, b) => b.score - a.score || b.ratio - a.ratio)
         .slice(0, 3)
     : [];
