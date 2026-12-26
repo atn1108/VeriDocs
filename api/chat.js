@@ -127,6 +127,73 @@ async function callOpenAICompatible({ url, apiKey, model, messages }) {
   return reply.trim();
 }
 
+async function callGeminiWeb({ cookie, systemPrompt, history, question }) {
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  const pageResp = await fetch('https://gemini.google.com/app', {
+    headers: {
+      Cookie: cookie,
+      'User-Agent': ua,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'vi-VN,vi;q=0.9,en-US;q=0.8',
+    },
+    signal: AbortSignal.timeout(10000),
+  });
+  const html = await pageResp.text();
+  const at = html.match(/"SNlM0e":"([^"]+)"/)?.[1];
+  const bl = html.match(/"cfb2h":"([^"]+)"/)?.[1];
+  if (!at || !bl || !bl.includes('gemini-web')) {
+    throw new Error('GEMINI_COOKIES đã hết hạn hoặc bị Google yêu cầu đăng nhập lại.');
+  }
+
+  const convoText = history
+    .slice(-6)
+    .map((m) => `${m.role === 'assistant' ? 'Trợ lý' : 'Người dùng'}: ${m.content}`)
+    .join('\n');
+  const fullPrompt = [
+    systemPrompt,
+    convoText ? `\nLịch sử hội thoại gần đây:\n${convoText}` : '',
+    `\nCâu hỏi mới của người dùng: ${question}\nHãy trả lời trực tiếp, tự nhiên, ngắn gọn.`,
+  ].join('\n');
+
+  const fReq = [null, JSON.stringify([[fullPrompt], null, ['', '', '']])];
+  const body = new URLSearchParams({ 'f.req': JSON.stringify(fReq), at });
+  const genResp = await fetch(
+    `https://gemini.google.com/_/BardChatUi/data/assistant.lamda.BardFrontendService/StreamGenerate?bl=${encodeURIComponent(bl)}&rt=c`,
+    {
+      method: 'POST',
+      headers: {
+        Cookie: cookie,
+        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+        Origin: 'https://gemini.google.com',
+        Referer: 'https://gemini.google.com/app',
+        'User-Agent': ua,
+      },
+      body: body.toString(),
+      signal: AbortSignal.timeout(22000),
+    }
+  );
+  if (!genResp.ok) {
+    throw new Error(`Gemini Web HTTP ${genResp.status}`);
+  }
+  const raw = await genResp.text();
+  let best = '';
+  for (const line of raw.split('\n')) {
+    if (!line.startsWith('[["wrb.fr"')) continue;
+    try {
+      const outer = JSON.parse(line);
+      const innerStr = outer[0]?.[2];
+      if (!innerStr) continue;
+      const inner = JSON.parse(innerStr);
+      const cand = inner?.[4]?.[0]?.[1]?.[0];
+      if (cand && cand.length >= best.length) best = cand;
+    } catch {
+      // ignore partial chunk
+    }
+  }
+  if (!best) throw new Error('Gemini Web không trả về nội dung.');
+  return best.trim();
+}
+
 async function callGeminiDirect({ apiKey, model, systemPrompt, history, question }) {
   const contents = [];
   for (const m of history.slice(-10)) {
@@ -247,6 +314,17 @@ export default async function handler(req, res) {
         question: question.trim(),
       });
       return res.status(200).json({ grounded: chunks.length > 0, provider: 'gemini', reply, citation: citeLabel, citations });
+    }
+
+    // 3.5. Gemini Web cookie direct mode (no Go/Docker required)
+    if (process.env.GEMINI_COOKIES) {
+      const reply = await callGeminiWeb({
+        cookie: process.env.GEMINI_COOKIES,
+        systemPrompt,
+        history: safeHistory,
+        question: question.trim(),
+      });
+      return res.status(200).json({ grounded: chunks.length > 0, provider: 'gemini-web', reply, citation: citeLabel, citations });
     }
 
     // 4. Groq (fast free tier)
